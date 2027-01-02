@@ -5,6 +5,7 @@ const { deliverDiscord } = require("./lib/discord");
 const { createReceiptId, parseMessageRequest } = require("./lib/message-request");
 const QRCode = require("qrcode");
 const { validateShareUrl } = require("./lib/share-link");
+const { handlePrivateStatus } = require("./lib/private-status");
 
 const localServerPort = Number(process.env.PORT || 4174);
 const maxBodyBytes = 8192;
@@ -18,6 +19,10 @@ const staticFiles = new Map([
   ["/app.webmanifest", ["app.webmanifest", "application/manifest+json; charset=utf-8"]],
   ["/quick-call-icon.svg", ["quick-call-icon.svg", "image/svg+xml"]],
   ["/service-worker.js", ["service-worker.js", "text/javascript; charset=utf-8"]],
+  ["/status", ["status.html", "text/html; charset=utf-8"]],
+  ["/status.html", ["status.html", "text/html; charset=utf-8"]],
+  ["/status.js", ["status.js", "text/javascript; charset=utf-8"]],
+  ["/status.css", ["status.css", "text/css; charset=utf-8"]],
 ]);
 
 function sendJson(response, status, body) {
@@ -127,6 +132,24 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === "GET" && pathname === "/health") {
     sendJson(response, 200, { ok: true });
+    return;
+  }
+  if (pathname === "/api/private-status") {
+    let body;
+    try {
+      body = await parseBody(request);
+    } catch (error) {
+      sendJson(response, error.status || 400, { error: error.message });
+      return;
+    }
+    const result = await handlePrivateStatus({
+      method: request.method,
+      headers: request.headers,
+      body,
+      address: request.socket.remoteAddress || "unknown",
+    });
+    response.writeHead(result.status, result.headers);
+    response.end(JSON.stringify(result.body));
     return;
   }
   if (pathname === "/api/qr") {

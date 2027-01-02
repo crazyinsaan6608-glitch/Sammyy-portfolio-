@@ -32,6 +32,10 @@ npx vercel deploy --prod
 ```
 
 The production URL is `https://sammyy-call-ten.vercel.app`.
+The owner-only status page is available at `/status`; set
+`STATUS_PAGE_PASSWORD` as a Vercel Production environment variable to a unique
+passphrase of at least 16 characters, then redeploy. The password is checked
+server-side and never saved in browser storage.
 
 No sign-in is required. Visitors enter a display name and message; Discord
 labels the sender as **Unverified** because names are not authenticated.
@@ -66,5 +70,5 @@ or expose visitor data.
 
 The alternate Netlify configuration is in `netlify.toml`. Import the GitHub
 repository and set `DISCORD_WEBHOOK_URL` in Netlify's environment variables.
-The `/api/send`, `/api/qr`, and `/api/discord-interactions` routes are rewritten
-to Netlify functions.
+The `/api/send`, `/api/qr`, `/api/discord-interactions`, and
+`/api/private-status` routes are rewritten to Netlify functions.

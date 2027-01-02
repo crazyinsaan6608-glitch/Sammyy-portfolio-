@@ -27,6 +27,7 @@ const closeShareButton = document.querySelector("#close-share");
 const soundToggle = document.querySelector("#sound-toggle");
 const mascotButton = document.querySelector("#mascot-button");
 const mascotNote = document.querySelector("#mascot-note");
+const draftSaveState = document.querySelector("#draft-save-state");
 const reasonInput = document.querySelector("#reason");
 const callTimeInput = document.querySelector("#call-time");
 const urgentInput = document.querySelector("#urgent");
@@ -90,6 +91,8 @@ const messages = {
     messageLabel: "Your message",
     messagePlaceholder: "Transmit your message...",
     draftNote: "Your draft is saved only in this browser.",
+    draftSaved: "Draft saved on this device.",
+    draftSaveFailed: "Could not save this draft on this device.",
     reasonLabel: "Message reason",
     reasonCallBack: "Call me back",
     reasonCheckingIn: "Just checking in",
@@ -183,6 +186,8 @@ const messages = {
     messageLabel: "Aapka message",
     messagePlaceholder: "Apna message likhein...",
     draftNote: "Draft sirf isi browser mein save hota hai.",
+    draftSaved: "Draft is device par save ho gaya.",
+    draftSaveFailed: "Draft is device par save nahi ho saka.",
     reasonLabel: "Message kyun bhej rahe hain?",
     reasonCallBack: "Mujhe wapas call karein",
     reasonCheckingIn: "Bas haal-chaal poochna hai",
@@ -248,6 +253,12 @@ function t(key, values = {}) {
   );
 }
 
+function updateDraftSaveState(state) {
+  draftSaveState.dataset.state = state;
+  draftSaveState.textContent = t(state === "failed" ? "draftSaveFailed" : "draftSaved");
+  draftSaveState.hidden = false;
+}
+
 function restoreState() {
   const now = new Date();
   const localDay = Math.floor(
@@ -266,6 +277,8 @@ function restoreState() {
     0,
     messageInput.maxLength,
   );
+  draftSaveState.hidden = !messageInput.value;
+  if (messageInput.value) updateDraftSaveState("saved");
   const savedReason = searchParams.get("reason") || localStorage.getItem("quick_call_reason");
   reasonInput.value = ["call-back", "checking-in", "catch-up", "other"].includes(savedReason)
     ? savedReason
@@ -279,6 +292,11 @@ function restoreState() {
   applyLanguage();
   updateThemeButton();
   updateTimeZoneNote();
+  if (!draftSaveState.hidden) {
+    draftSaveState.textContent = t(
+      draftSaveState.dataset.state === "failed" ? "draftSaveFailed" : "draftSaved",
+    );
+  }
   selectRecipient("Sammyy (Samar)");
   updateForm();
 }
@@ -452,6 +470,8 @@ clearSavedDataButton.addEventListener("click", () => {
   window.history.replaceState(window.history.state, "", currentUrl);
   senderInput.value = "";
   messageInput.value = "";
+  draftSaveState.hidden = true;
+  delete draftSaveState.dataset.state;
   reasonInput.value = "call-back";
   callTimeInput.value = "anytime";
   urgentInput.checked = false;
@@ -499,7 +519,14 @@ senderInput.addEventListener("input", () => {
 });
 
 messageInput.addEventListener("input", () => {
-  localStorage.setItem("quick_call_draft", messageInput.value);
+  try {
+    localStorage.setItem("quick_call_draft", messageInput.value);
+    if (messageInput.value) updateDraftSaveState("saved");
+    else draftSaveState.hidden = true;
+  } catch (error) {
+    console.error("Could not save the local draft:", error);
+    updateDraftSaveState("failed");
+  }
   updateForm();
 });
 
@@ -520,6 +547,8 @@ urgentInput.addEventListener("change", () => {
 clearMessageButton.addEventListener("click", () => {
   messageInput.value = "";
   localStorage.removeItem("quick_call_draft");
+  draftSaveState.hidden = true;
+  delete draftSaveState.dataset.state;
   updateForm();
   messageInput.focus();
 });
@@ -528,6 +557,7 @@ document.querySelectorAll(".starter").forEach((button) => {
   button.addEventListener("click", () => {
     messageInput.value = button.dataset.message;
     localStorage.setItem("quick_call_draft", messageInput.value);
+    updateDraftSaveState("saved");
     updateForm();
     messageInput.focus();
   });
@@ -644,6 +674,8 @@ async function sendMessage() {
       }
       messageInput.value = "";
       localStorage.removeItem("quick_call_draft");
+      draftSaveState.hidden = true;
+      delete draftSaveState.dataset.state;
     } else {
       const failedText = result.failed
         .map(({ channel, reason }) => `${channel} (${reason.replaceAll("_", " ")})`)

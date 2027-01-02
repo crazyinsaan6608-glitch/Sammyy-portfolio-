@@ -12,6 +12,9 @@ async function build() {
     "app.webmanifest",
     "quick-call-icon.svg",
     "service-worker.js",
+    "status.html",
+    "status.js",
+    "status.css",
   ]) {
     await fs.copyFile(path.join(__dirname, file), path.join(outputDirectory, file));
   }

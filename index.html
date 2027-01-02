@@ -97,7 +97,10 @@
 
           <label class="sr-only" for="message" data-i18n="messageLabel">Your message</label>
           <textarea id="message" name="message" placeholder="Transmit your message..." data-i18n-placeholder="messagePlaceholder" maxlength="500"></textarea>
-          <p class="draft-note" data-i18n="draftNote">Your draft is saved only in this browser.</p>
+          <div class="draft-state">
+            <p class="draft-note" data-i18n="draftNote">Your draft is saved only in this browser.</p>
+            <p id="draft-save-state" class="draft-save-state" role="status" aria-live="polite" hidden></p>
+          </div>
 
           <div class="message-options">
             <label class="field-label" for="reason" data-i18n="reasonLabel">Message reason</label>
@@ -209,7 +212,10 @@
         </div>
       </section>
 
-      <footer><span data-i18n="footer">Quick Call · Secure Channel · Always On</span></footer>
+      <footer>
+        <span data-i18n="footer">Quick Call · Secure Channel · Always On</span>
+        <a class="owner-status-link" href="/status">Private status</a>
+      </footer>
     </main>
 
     <script src="script.js"></script>

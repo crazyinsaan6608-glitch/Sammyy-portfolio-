@@ -23,3 +23,21 @@ status = 200
 from = "/api/discord-interactions"
 to = "/.netlify/functions/discord-interactions"
 status = 200
+
+[[redirects]]
+from = "/api/private-status"
+to = "/.netlify/functions/private-status"
+status = 200
+
+[[redirects]]
+from = "/status"
+to = "/status.html"
+status = 200
+
+[[headers]]
+for = "/status.html"
+[headers.values]
+Cache-Control = "no-store"
+Referrer-Policy = "no-referrer"
+X-Frame-Options = "DENY"
+Content-Security-Policy = "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"

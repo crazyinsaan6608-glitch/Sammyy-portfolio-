@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090d" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Private status · Quick Call</title>
+    <link rel="icon" href="/quick-call-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/status.css" />
+    <script src="/status.js" defer></script>
+  </head>
+  <body>
+    <main class="status-shell">
+      <a class="back-link" href="/">← Quick Call</a>
+      <section class="status-card" aria-labelledby="page-title">
+        <p class="eyebrow">PRIVATE DASHBOARD</p>
+        <h1 id="page-title">Website status</h1>
+        <p class="intro">Enter your private status-page password to check the live site.</p>
+
+        <form id="status-form">
+          <label for="status-password">Status-page password</label>
+          <input
+            id="status-password"
+            name="password"
+            type="password"
+            minlength="16"
+            maxlength="256"
+            autocomplete="current-password"
+            required
+          />
+          <button id="check-status" type="submit">Check status</button>
+        </form>
+
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+        <section id="status-results" class="status-results" aria-label="Live service checks" hidden>
+          <div id="service-checks" class="service-checks"></div>
+          <dl class="metadata">
+            <div><dt>Discord delivery</dt><dd id="webhook-status"></dd></div>
+            <div><dt>Version</dt><dd id="version"></dd></div>
+            <div><dt>Last checked</dt><dd id="checked-at"></dd></div>
+          </dl>
+        </section>
+      </section>
+      <footer>Private checks are not stored in this browser.</footer>
+    </main>
+  </body>
+</html>

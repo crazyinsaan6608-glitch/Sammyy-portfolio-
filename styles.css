@@ -292,11 +292,27 @@ h1 {
   font: 400 0.58rem/1.5 "Space Mono", monospace;
 }
 
+.draft-state {
+  display: grid;
+  gap: 4px;
+  margin-top: -10px;
+}
+
 .draft-note,
 .field-note {
-  margin: -10px 0 0;
+  margin: 0;
   color: var(--muted);
   font: 400 0.56rem/1.5 "Space Mono", monospace;
+}
+
+.draft-save-state {
+  margin: 0;
+  color: var(--gold-light);
+  font: 400 0.56rem/1.5 "Space Mono", monospace;
+}
+
+.draft-save-state[hidden] {
+  display: none;
 }
 
 .message-options {
@@ -498,6 +514,9 @@ textarea {
 }
 
 .text-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
   padding: 5px 0;
   border: 0;
   background: transparent;
@@ -517,6 +536,25 @@ textarea {
   flex-wrap: wrap;
   gap: 8px 20px;
   margin-top: 20px;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.owner-status-link {
+  color: var(--muted);
+  font: 400 0.58rem "Space Mono", monospace;
+  text-decoration-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.owner-status-link:hover {
+  color: var(--gold-light);
 }
 
 .share-dialog {
@@ -894,6 +932,35 @@ footer span {
 
   .terminal {
     padding: 28px 22px 26px;
+  }
+
+  .terminal input:not([type="checkbox"]),
+  .terminal select {
+    min-height: 48px;
+  }
+
+  .terminal textarea {
+    min-height: 120px;
+  }
+
+  .starter {
+    min-height: 42px;
+    padding-inline: 10px;
+  }
+
+  .text-button {
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+
+  .utility-actions {
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  .urgent-toggle {
+    min-height: 44px;
+    align-items: center;
   }
 
   .preview-dialog {
