@@ -7,10 +7,7 @@ const {
 } = require("../lib/discord-interactions");
 
 const { privateKey, publicKey: exportedPublicKey } = crypto.generateKeyPairSync("ed25519");
-const publicKey = exportedPublicKey
-  .export({ type: "spki", format: "der" })
-  .subarray(-32)
-  .toString("hex");
+const publicKey = exportedPublicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex");
 const applicationId = "123456789012345678";
 const environment = {
   DISCORD_APPLICATION_ID: applicationId,
@@ -75,6 +72,7 @@ test("returns detailed website health for /website status", async () => {
 
   assert.equal(response.status, 200);
   assert.equal(response.body.type, 4);
+  assert.equal(response.body.data.flags, 64);
   assert.match(response.body.data.content, /Website: OK/);
   assert.match(response.body.data.content, /PWA manifest: OK/);
   assert.match(response.body.data.content, /Offline app shell: OK/);
@@ -82,6 +80,36 @@ test("returns detailed website health for /website status", async () => {
   assert.match(response.body.data.content, /webhook configured \(not test-sent\)/);
   assert.match(response.body.data.content, /Version: deadbee/);
   assert.doesNotMatch(response.body.data.content, /private/);
+});
+
+test("provides private ping, link, and help commands", async () => {
+  const invoke = async (subcommand, fetchImpl = statusFetch) => {
+    const request = signPayload({
+      application_id: applicationId,
+      type: 2,
+      data: { name: "website", options: [{ type: 1, name: subcommand }] },
+    });
+    return handleDiscordInteraction({
+      method: "POST",
+      ...request,
+      environment,
+      fetchImpl,
+    });
+  };
+
+  const ping = await invoke("ping");
+  assert.equal(ping.body.data.flags, 64);
+  assert.match(ping.body.data.content, /Quick Call is up/);
+  assert.match(ping.body.data.content, /ms/);
+
+  const link = await invoke("link");
+  assert.equal(link.body.data.content, "🔗 https://sammyy-call-ten.vercel.app");
+
+  const help = await invoke("help");
+  assert.equal(help.body.data.flags, 64);
+  assert.match(help.body.data.content, /`\/website status`/);
+  assert.match(help.body.data.content, /`\/website ping`/);
+  assert.match(help.body.data.content, /`\/website link`/);
 });
 
 test("rejects altered, expired, and wrong-application requests", async () => {
@@ -96,7 +124,10 @@ test("rejects altered, expired, and wrong-application requests", async () => {
 
   const expiredTimestamp = String(Math.floor(Date.now() / 1000) - 600);
   const expired = signPayload({ application_id: applicationId, type: 1 }, expiredTimestamp);
-  assert.equal(verifyDiscordSignature(expired.rawBody, expired.headers, publicKey), false);
+  assert.equal(
+    verifyDiscordSignature(expired.rawBody, expired.headers, publicKey),
+    false,
+  );
 
   const wrongApplication = signPayload({ application_id: "999", type: 1 });
   const rejectedApplication = await handleDiscordInteraction({

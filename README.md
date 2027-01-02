@@ -57,7 +57,10 @@ slash commands. To enable `/website status`, create a Discord application and:
 Never put `DISCORD_BOT_TOKEN` in Vercel or share it in chat; it is only needed
 locally to register the command. The reply reports website, PWA, offline-shell,
 and QR endpoint health, deployment version, and whether the notification
-webhook is configured. It does not send a test message or expose visitor data.
+webhook is configured. `/website ping` checks homepage availability and
+response time, `/website link` returns the site URL, and `/website help` lists
+the commands. Replies are private; the integration does not send a test message
+or expose visitor data.
 
 ## Deploy to Netlify
 

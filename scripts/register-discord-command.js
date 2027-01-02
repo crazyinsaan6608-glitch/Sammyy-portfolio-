@@ -2,7 +2,7 @@ const applicationId = process.env.DISCORD_APPLICATION_ID;
 const botToken = process.env.DISCORD_BOT_TOKEN;
 
 async function registerCommand() {
-  if (!/^\d{17,20}$/.test(applicationId || "") || !botToken) {
+  if (!applicationId || !botToken) {
     throw new Error("Set DISCORD_APPLICATION_ID and DISCORD_BOT_TOKEN in your local .env file.");
   }
 
@@ -23,6 +23,21 @@ async function registerCommand() {
               type: 1,
               name: "status",
               description: "Show detailed website and feature health",
+            },
+            {
+              type: 1,
+              name: "ping",
+              description: "Check website availability and response time",
+            },
+            {
+              type: 1,
+              name: "link",
+              description: "Get the Quick Call website link",
+            },
+            {
+              type: 1,
+              name: "help",
+              description: "Show available website commands",
             },
           ],
         },
