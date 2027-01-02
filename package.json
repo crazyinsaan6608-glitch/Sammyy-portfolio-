@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build.js",
     "start": "node --env-file-if-exists=.env local-server.js",
+    "register:discord-command": "node --env-file-if-exists=.env scripts/register-discord-command.js",
     "test": "node --test"
   },
   "dependencies": {

@@ -18,3 +18,8 @@ status = 200
 from = "/api/qr"
 to = "/.netlify/functions/qr"
 status = 200
+
+[[redirects]]
+from = "/api/discord-interactions"
+to = "/.netlify/functions/discord-interactions"
+status = 200

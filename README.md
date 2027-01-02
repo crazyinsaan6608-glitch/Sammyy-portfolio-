@@ -40,8 +40,28 @@ offline for drafting, and creates same-origin QR codes for links that prefill
 only the reason, call time, urgency, and language. Name and message stay out of
 shared links; the clear-details button removes saved form data from that browser.
 
+## Discord `/website status` command
+
+The existing webhook can send message notifications, but it cannot receive
+slash commands. To enable `/website status`, create a Discord application and:
+
+1. Copy its **Application ID** and **Public Key** into Vercel Production
+   environment variables named `DISCORD_APPLICATION_ID` and
+   `DISCORD_PUBLIC_KEY`, then deploy.
+2. Set the application's **Interactions Endpoint URL** to
+   `https://sammyy-call-ten.vercel.app/api/discord-interactions`.
+3. Invite the application to the server with the `applications.commands` scope.
+4. Copy `.env.example` to `.env`, fill in the Application ID and the app's Bot
+   Token locally, then run `npm run register:discord-command`.
+
+Never put `DISCORD_BOT_TOKEN` in Vercel or share it in chat; it is only needed
+locally to register the command. The reply reports website, PWA, offline-shell,
+and QR endpoint health, deployment version, and whether the notification
+webhook is configured. It does not send a test message or expose visitor data.
+
 ## Deploy to Netlify
 
 The alternate Netlify configuration is in `netlify.toml`. Import the GitHub
 repository and set `DISCORD_WEBHOOK_URL` in Netlify's environment variables.
-The `/api/send` and `/api/qr` routes are rewritten to Netlify functions.
+The `/api/send`, `/api/qr`, and `/api/discord-interactions` routes are rewritten
+to Netlify functions.
