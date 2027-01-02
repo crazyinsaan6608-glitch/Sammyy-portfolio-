@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090d" />
+    <title>Quick Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grid" aria-hidden="true"></div>
+    <div class="glow glow-gold" aria-hidden="true"></div>
+    <div class="glow glow-rust" aria-hidden="true"></div>
+
+    <main class="shell">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme">
+        <span aria-hidden="true">◐</span>
+        <span id="theme-label">Light mode</span>
+      </button>
+
+      <header class="masthead">
+        <p class="eyebrow"><span></span> Transmission System <span></span></p>
+        <div class="title-row">
+          <h1>Quick<br />Call</h1>
+          <svg
+            class="mascot"
+            viewBox="0 0 96 96"
+            role="img"
+            aria-labelledby="mascot-title"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <title id="mascot-title">A tiny original cosmic buddy</title>
+            <defs>
+              <linearGradient id="buddy-fill" x1="20" y1="18" x2="72" y2="82" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f0cc6e" />
+                <stop offset="1" stop-color="#c4472a" />
+              </linearGradient>
+            </defs>
+            <path d="M45 18c2-9 11-11 17-5" fill="none" stroke="#f0cc6e" stroke-linecap="round" stroke-width="4" />
+            <circle cx="64" cy="12" r="4" fill="#f0cc6e" />
+            <path
+              d="M47 21c16 0 28 12 28 28 0 4-1 8-2 11l9 9-14 3c-6 7-14 11-24 11-17 0-30-13-30-30s13-32 33-32Z"
+              fill="url(#buddy-fill)"
+              stroke="#f1eee7"
+              stroke-opacity=".72"
+              stroke-width="2"
+            />
+            <path d="M26 61c-7 1-10 5-11 10 7 0 12-2 16-7" fill="#c4472a" />
+            <path d="M60 75c1 6 5 9 11 10 0-6-2-10-7-13" fill="#c4472a" />
+            <ellipse cx="39" cy="48" rx="2.4" ry="3.2" fill="#211914" />
+            <ellipse cx="57" cy="48" rx="2.4" ry="3.2" fill="#211914" />
+            <path d="M43 57c3 4 7 4 10 0" fill="none" stroke="#211914" stroke-linecap="round" stroke-width="2.5" />
+            <circle cx="33" cy="55" r="3" fill="#f1a08a" opacity=".8" />
+            <circle cx="64" cy="55" r="3" fill="#f1a08a" opacity=".8" />
+            <path d="m13 28 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#f0cc6e" />
+            <circle cx="82" cy="34" r="2" fill="#f0cc6e" />
+          </svg>
+        </div>
+        <p class="tagline">// direct line — no noise</p>
+      </header>
+
+      <section class="terminal" aria-label="Message transmission form">
+        <div class="corner corner-tl" aria-hidden="true"></div>
+        <div class="corner corner-br" aria-hidden="true"></div>
+
+        <p class="step">01 — Choose Recipient</p>
+        <div class="recipients" role="radiogroup" aria-label="Recipient">
+          <button class="recipient gold" type="button" role="radio" aria-checked="false" data-recipient="Sammyy (Samar)">
+            <span class="symbol">◉</span>
+            <span>Sammyy (Samar)</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <p class="step">02 — Your Identity &amp; Message</p>
+        <form id="message-form">
+          <label class="sr-only" for="sender">Your name</label>
+          <input id="sender" name="sender" type="text" placeholder="Your name..." autocomplete="name" />
+
+          <label class="sr-only" for="message">Your message</label>
+          <textarea id="message" name="message" placeholder="Transmit your message..." maxlength="500"></textarea>
+
+          <div class="message-tools">
+            <span id="char-count" class="char-count" aria-live="off">0 / 500</span>
+            <button id="clear-message" class="text-button" type="button">Clear message</button>
+          </div>
+
+          <div class="quick-starts" aria-label="Quick message starters">
+            <span class="quick-start-label">QUICK START</span>
+            <button class="starter" type="button" data-message="Hey, call me when you’re free.">Call me when free</button>
+            <button class="starter" type="button" data-message="Hey, just checking in.">Just checking in</button>
+          </div>
+
+          <button id="send" class="send" type="submit" disabled>
+            <span>Transmit</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
+        <p class="step">FINAL CHECK</p>
+        <h2 id="preview-title">Review transmission</h2>
+        <div class="preview-card">
+          <p class="preview-field"><span>FROM</span><strong id="preview-sender"></strong></p>
+          <p class="preview-field"><span>TO</span><strong>Sammyy (Samar)</strong></p>
+          <p class="preview-label">MESSAGE</p>
+          <p id="preview-message" class="preview-message"></p>
+        </div>
+        <div class="preview-actions">
+          <button id="edit-message" class="text-button" type="button">Back to edit</button>
+          <button id="confirm-send" class="send" type="button">
+            <span>Confirm &amp; transmit</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </dialog>
+
+      <section class="music-panel" aria-label="Music player">
+        <p class="music-caption">SOUNDTRACK // THE CHILD IN US</p>
+        <div class="music-frame">
+          <iframe
+            title="Spotify player: The Child In Us"
+            src="https://open.spotify.com/embed/track/6bl2cA03RSC3uodBpq66Jt?utm_source=oembed"
+            width="100%"
+            height="152"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
+
+      <footer>Quick Call <span>·</span> Secure Channel <span>·</span> Always On</footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
