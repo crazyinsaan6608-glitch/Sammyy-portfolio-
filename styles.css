@@ -19,6 +19,26 @@
   --muted: #6d6660;
 }
 
+:root[data-accent="rose"] {
+  --gold: #c76b78;
+  --gold-light: #f1a0ac;
+}
+
+:root[data-accent="sage"] {
+  --gold: #719463;
+  --gold-light: #b0d49c;
+}
+
+:root[data-accent="ocean"] {
+  --gold: #6d96c1;
+  --gold-light: #a9c9ec;
+}
+
+:root[data-accent="violet"] {
+  --gold: #9679c7;
+  --gold-light: #c2acef;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -53,8 +73,8 @@ body::before {
   z-index: 0;
   inset: 0;
   background-image:
-    linear-gradient(rgba(201, 168, 76, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(201, 168, 76, 0.035) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--gold) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--gold) 10%, transparent) 1px, transparent 1px);
   background-size: 60px 60px;
   mask-image: linear-gradient(to bottom, black 0%, transparent 92%);
 }
@@ -169,8 +189,39 @@ h1 {
   animation: mascot-float 3.8s ease-in-out infinite;
 }
 
+.mascot-button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mascot-button:hover .mascot {
+  filter: drop-shadow(0 8px 22px color-mix(in srgb, var(--gold) 38%, transparent));
+}
+
+.mascot-button:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.mascot-note {
+  margin: 12px 0 -18px;
+  color: var(--gold-light);
+  font: 400 0.66rem "Space Mono", monospace;
+  animation: fade-up 220ms ease-out both;
+}
+
+.mascot-note[hidden] {
+  display: none;
+}
+
 :root[data-theme="light"] h1 {
-  background: linear-gradient(135deg, #30210f 0%, #88691f 100%);
+  background: linear-gradient(135deg, #30210f 0%, var(--gold) 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -286,7 +337,8 @@ textarea:focus-visible,
 .send:focus-visible,
 .theme-toggle:focus-visible,
 .starter:focus-visible,
-.text-button:focus-visible {
+.text-button:focus-visible,
+.sound-toggle input:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
 }
@@ -329,6 +381,25 @@ textarea {
   align-items: center;
   justify-content: space-between;
   margin-top: -10px;
+}
+
+.sound-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font: 400 0.6rem "Space Mono", monospace;
+  cursor: pointer;
+}
+
+.sound-toggle input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
 }
 
 .char-count {
@@ -671,6 +742,12 @@ footer span {
 
   .mascot {
     width: 48px;
+  }
+
+  .mascot-note {
+    max-width: 280px;
+    margin-inline: auto;
+    line-height: 1.5;
   }
 
   .terminal {

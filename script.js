@@ -14,15 +14,35 @@ const editMessageButton = document.querySelector("#edit-message");
 const confirmSendButton = document.querySelector("#confirm-send");
 const themeToggle = document.querySelector("#theme-toggle");
 const themeLabel = document.querySelector("#theme-label");
+const soundToggle = document.querySelector("#sound-toggle");
+const mascotButton = document.querySelector("#mascot-button");
+const mascotNote = document.querySelector("#mascot-note");
 
 let selectedRecipient = null;
 let statusTimer;
+let mascotNoteTimer;
+let audioContext;
+let mascotNoteIndex = -1;
+
+const dailyAccents = ["gold", "rose", "sage", "ocean", "violet"];
+const mascotMessages = [
+  "You’ve got this! Sending a cosmic high-five ✨",
+  "Tiny buddy says: go make someone’s day 🌟",
+  "A little hello from the stars ☄️",
+  "You’re doing great. Keep shining 💫",
+];
 
 function restoreState() {
   senderInput.value = localStorage.getItem("destiny_sender") || "";
+  const now = new Date();
+  const localDay = Math.floor(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000,
+  );
+  document.documentElement.dataset.accent = dailyAccents[localDay % dailyAccents.length];
   if (localStorage.getItem("quick_call_theme") === "light") {
     document.documentElement.dataset.theme = "light";
   }
+  soundToggle.checked = localStorage.getItem("quick_call_sound") === "on";
   updateThemeButton();
   selectRecipient("Sammyy (Samar)");
   updateForm();
@@ -66,6 +86,25 @@ function setStatus(text, type = "") {
   status.className = `status ${type}`.trim();
 }
 
+function playSuccessSound() {
+  if (!soundToggle.checked || !audioContext || audioContext.state !== "running") return;
+
+  const startTime = audioContext.currentTime;
+  const oscillator = audioContext.createOscillator();
+  const volume = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(660, startTime);
+  oscillator.frequency.setValueAtTime(880, startTime + 0.11);
+  volume.gain.setValueAtTime(0.0001, startTime);
+  volume.gain.exponentialRampToValueAtTime(0.055, startTime + 0.025);
+  volume.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.32);
+  oscillator.connect(volume);
+  volume.connect(audioContext.destination);
+  oscillator.start(startTime);
+  oscillator.stop(startTime + 0.34);
+}
+
 recipientButtons.forEach((button) => {
   button.addEventListener("click", () => selectRecipient(button.dataset.recipient));
 });
@@ -96,6 +135,37 @@ themeToggle.addEventListener("click", () => {
   document.documentElement.dataset.theme = nextTheme;
   localStorage.setItem("quick_call_theme", nextTheme);
   updateThemeButton();
+});
+
+soundToggle.addEventListener("change", () => {
+  localStorage.setItem("quick_call_sound", soundToggle.checked ? "on" : "off");
+  if (!soundToggle.checked) return;
+
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    soundToggle.checked = false;
+    localStorage.setItem("quick_call_sound", "off");
+    setStatus("This browser does not support the success sound", "error");
+    return;
+  }
+
+  audioContext ??= new AudioContextConstructor();
+  audioContext.resume().catch((error) => {
+    console.error("Could not enable the success sound:", error);
+    soundToggle.checked = false;
+    localStorage.setItem("quick_call_sound", "off");
+    setStatus("Could not enable the success sound", "error");
+  });
+});
+
+mascotButton.addEventListener("click", () => {
+  mascotNoteIndex = (mascotNoteIndex + 1) % mascotMessages.length;
+  mascotNote.textContent = mascotMessages[mascotNoteIndex];
+  mascotNote.hidden = false;
+  window.clearTimeout(mascotNoteTimer);
+  mascotNoteTimer = window.setTimeout(() => {
+    mascotNote.hidden = true;
+  }, 3500);
 });
 
 form.addEventListener("submit", (event) => {
@@ -152,6 +222,7 @@ async function sendMessage() {
         terminal.classList.remove("sent");
         void terminal.offsetWidth;
         terminal.classList.add("sent");
+        playSuccessSound();
       }
       messageInput.value = "";
     } else {
