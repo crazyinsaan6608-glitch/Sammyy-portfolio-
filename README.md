@@ -36,14 +36,14 @@ The production URL is `https://sammyy-call-ten.vercel.app`.
 
 ## Configure sign-in
 
-The message form is available only after Google, GitHub, Discord, or anonymous
-guest sign-in. Authenticated account names and guest status are verified by the
+The message form is available only after Google, Discord, or anonymous guest
+sign-in. Authenticated account names and guest status are verified by the
 server before a message is sent. Guest names are unverified and include a short
 Supabase user ID in the Discord message.
 
 1. Create a Supabase project and enable **Anonymous Sign-Ins** under
    **Authentication → Sign In / Providers**.
-2. Enable Google, GitHub, and Discord under **Authentication → Sign In /
+2. Enable Google and Discord under **Authentication → Sign In /
    Providers**, and enter each provider's OAuth client credentials. For each
    provider, use the Supabase project's callback URL shown on that provider's
    Supabase settings page.

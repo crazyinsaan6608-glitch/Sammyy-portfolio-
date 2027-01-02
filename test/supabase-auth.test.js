@@ -32,14 +32,14 @@ test("rejects an absent access token without contacting Supabase", async () => {
   assert.equal(result.error, "Sign in before sending a message.");
 });
 
-test("uses a verified OAuth profile instead of a submitted sender name", async () => {
+test("uses a verified Google profile instead of a submitted sender name", async () => {
   configureAuth(async (url) => {
     assert.equal(url, "https://example.supabase.co/auth/v1/user");
     return new Response(
       JSON.stringify({
         id: "01234567-89ab-cdef-0123-456789abcdef",
         is_anonymous: false,
-        app_metadata: { provider: "github" },
+        app_metadata: { provider: "google" },
         user_metadata: { user_name: "verified-handle" },
       }),
       { status: 200 },
@@ -49,8 +49,26 @@ test("uses a verified OAuth profile instead of a submitted sender name", async (
   const result = await authenticateSender("a-valid-access-token-with-enough-length", "spoofed");
   assert.equal(
     result.sender,
-    "GitHub · verified-handle · 01234567",
+    "Google · verified-handle · 01234567",
   );
+});
+
+test("rejects GitHub sign-in when the provider is not supported", async () => {
+  configureAuth(async () =>
+    new Response(
+      JSON.stringify({
+        id: "01234567-89ab-cdef-0123-456789abcdef",
+        is_anonymous: false,
+        app_metadata: { provider: "github" },
+        user_metadata: { user_name: "github-user" },
+      }),
+      { status: 200 },
+    ),
+  );
+
+  const result = await authenticateSender("a-valid-access-token-with-enough-length", "ignored");
+  assert.equal(result.status, 403);
+  assert.equal(result.error, "Use Google, Discord, or continue as guest.");
 });
 
 test("requires a guest name and marks guest identity as unverified", async () => {

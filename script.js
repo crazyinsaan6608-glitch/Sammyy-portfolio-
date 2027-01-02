@@ -135,7 +135,6 @@ function applySession(session) {
   const provider = user?.app_metadata?.provider || user?.identities?.[0]?.provider;
   const providerNames = {
     google: "Google",
-    github: "GitHub",
     discord: "Discord",
   };
 
@@ -157,7 +156,7 @@ function applySession(session) {
     authSessionPanel.hidden = false;
     terminal.hidden = true;
     authIdentity.textContent =
-      "Unsupported sign-in. Please sign out and choose Google, GitHub, Discord, or guest.";
+      "Unsupported sign-in. Please sign out and choose Google, Discord, or guest.";
     updateForm();
     return;
   }
