@@ -19,8 +19,23 @@ test("renders a shareable PNG poster with all message details", async () => {
 
   assert.equal(metadata.format, "png");
   assert.equal(metadata.width, 1200);
-  assert.ok(metadata.height > 600);
+  assert.equal(metadata.height, 675);
+  assert.equal(metadata.width / metadata.height, 16 / 9);
   assert.deepEqual([...poster.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+});
+
+test("keeps the poster 16:9 for the longest accepted message", async () => {
+  const poster = await createMessagePoster("A".repeat(60), "Call me. ".repeat(55), {
+    reason: "Call me back",
+    callTime: "Evening",
+    timeZone: "Asia/Kolkata",
+    urgent: false,
+    receipt: "QC-123456ABCDEF",
+  });
+  const metadata = await sharp(poster).metadata();
+
+  assert.equal(metadata.width, 1200);
+  assert.equal(metadata.height, 675);
 });
 
 test("wraps long words without losing message characters", () => {
