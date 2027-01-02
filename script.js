@@ -102,6 +102,11 @@ const messages = {
     receipt: "Receipt: {id}",
     soundUnsupported: "This browser does not support the success sound",
     soundEnableFailed: "Could not enable the success sound",
+    mascotUrgent: "Buddy is highlighting this as urgent 🚨",
+    mascotCallBack: "Buddy says: hope you get to talk soon ☎️",
+    mascotCheckingIn: "Buddy sends a little hello your way ✨",
+    mascotCatchUp: "Buddy is ready for a good catch-up 🌟",
+    mascotOther: "Buddy is here to pass your message along 💫",
     mascotMessages: [
       "You’ve got this! Sending a cosmic high-five ✨",
       "Tiny buddy says: go make someone’s day 🌟",
@@ -174,6 +179,11 @@ const messages = {
     receipt: "Receipt: {id}",
     soundUnsupported: "Is browser mein success sound support nahi hoti",
     soundEnableFailed: "Success sound chalu nahi ho saki",
+    mascotUrgent: "Buddy ne ise zaroori mark kiya hai 🚨",
+    mascotCallBack: "Buddy kehta hai: jaldi baat ho ☎️",
+    mascotCheckingIn: "Buddy ki taraf se ek chhota hello ✨",
+    mascotCatchUp: "Buddy baat-cheet ke liye ready hai 🌟",
+    mascotOther: "Buddy tumhara message aage bhej raha hai 💫",
     mascotMessages: [
       "Tum kar loge! Cosmic high-five ✨",
       "Chhota buddy kehta hai: kisi ka din bana do 🌟",
@@ -254,6 +264,29 @@ function updateTimeZoneNote() {
   timeZoneNote.textContent = t("timeZoneNote", { zone: timeZone });
 }
 
+function showMascotReaction() {
+  const reactionKey = urgentInput.checked
+    ? "mascotUrgent"
+    : {
+        "call-back": "mascotCallBack",
+        "checking-in": "mascotCheckingIn",
+        "catch-up": "mascotCatchUp",
+        other: "mascotOther",
+      }[reasonInput.value];
+
+  mascotButton.dataset.reaction = urgentInput.checked ? "urgent" : reasonInput.value;
+  mascotButton.classList.remove("reacting");
+  void mascotButton.offsetWidth;
+  mascotButton.classList.add("reacting");
+  mascotNote.textContent = t(reactionKey || "mascotOther");
+  mascotNote.hidden = false;
+  window.clearTimeout(mascotNoteTimer);
+  mascotNoteTimer = window.setTimeout(() => {
+    mascotNote.hidden = true;
+    mascotButton.classList.remove("reacting");
+  }, 2800);
+}
+
 function selectRecipient(name) {
   const button = recipientButtons.find((item) => item.dataset.recipient === name);
   if (!button) return;
@@ -330,6 +363,7 @@ messageInput.addEventListener("input", () => {
 
 reasonInput.addEventListener("change", () => {
   localStorage.setItem("quick_call_reason", reasonInput.value);
+  showMascotReaction();
 });
 
 callTimeInput.addEventListener("change", () => {
@@ -338,6 +372,7 @@ callTimeInput.addEventListener("change", () => {
 
 urgentInput.addEventListener("change", () => {
   localStorage.setItem("quick_call_urgent", String(urgentInput.checked));
+  showMascotReaction();
 });
 
 clearMessageButton.addEventListener("click", () => {

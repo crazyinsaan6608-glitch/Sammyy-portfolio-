@@ -224,6 +224,22 @@ h1 {
   filter: drop-shadow(0 8px 22px color-mix(in srgb, var(--gold) 38%, transparent));
 }
 
+.mascot-button[data-reaction="urgent"] .mascot {
+  filter: drop-shadow(0 8px 20px rgba(196, 71, 42, 0.62));
+}
+
+.mascot-button[data-reaction="call-back"] .mascot {
+  filter: drop-shadow(0 8px 20px rgba(201, 168, 76, 0.55));
+}
+
+.mascot-button[data-reaction="checking-in"] .mascot {
+  filter: drop-shadow(0 8px 20px rgba(102, 134, 92, 0.58));
+}
+
+.mascot-button.reacting .mascot {
+  animation: mascot-react 560ms ease-in-out;
+}
+
 .mascot-button:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
@@ -789,6 +805,18 @@ footer span {
 @keyframes mascot-float {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50% { transform: translateY(-5px) rotate(3deg); }
+}
+
+@keyframes mascot-react {
+  0%, 100% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.16) rotate(-9deg); }
+  70% { transform: scale(0.96) rotate(7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-button.reacting .mascot {
+    animation: none;
+  }
 }
 
 @media (max-width: 480px) {
