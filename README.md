@@ -20,16 +20,21 @@ Messages are sent to the configured Discord channel and ping the configured
 recipient. Other mentions in visitor-submitted messages are suppressed. Restart
 the server after setting or changing the webhook secret.
 
+## Deploy to Vercel
+
+The Vercel project uses `vercel.json` to build the static files into `dist`;
+`api/send.js` handles Discord messages. Set `DISCORD_WEBHOOK_URL` as a sensitive
+Production environment variable in Vercel, then deploy with:
+
+```sh
+npm run build
+npx vercel deploy --prod
+```
+
+The production URL is `https://sammyy-call-ten.vercel.app`.
+
 ## Deploy to Netlify
 
-1. Import this GitHub repository in Netlify using **Add new site → Import an
-   existing project**.
-2. Netlify reads `netlify.toml`: build command `npm run build`, publish
-   directory `dist`, and function directory `netlify/functions`.
-3. In the Netlify site settings, add `DISCORD_WEBHOOK_URL` under **Environment
-   variables** for the production deploy.
-4. Deploy the site, then trigger a new deploy after adding or changing the
-   variable.
-
-The `/api/send` route is rewritten to the Netlify Function. The webhook URL must
-be configured in Netlify; Codespaces secrets are not copied automatically.
+The alternate Netlify configuration is in `netlify.toml`. Import the GitHub
+repository and set `DISCORD_WEBHOOK_URL` in Netlify's environment variables.
+The `/api/send` route is rewritten to the function in `netlify/functions/send.js`.

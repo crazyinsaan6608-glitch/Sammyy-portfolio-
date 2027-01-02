@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { deliverDiscord } = require("./lib/discord");
 
-const port = Number(process.env.PORT || 4174);
+const localServerPort = Number(process.env.PORT || 4174);
 const maxBodyBytes = 8192;
 const rateLimitWindowMs = 10 * 60 * 1000;
 const rateLimitMax = 5;
@@ -143,6 +143,6 @@ const server = http.createServer(async (request, response) => {
   sendJson(response, 404, { error: "Not found" });
 });
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`Quick Call server listening on port ${port}`);
+server.listen(localServerPort, "0.0.0.0", () => {
+  console.log(`Quick Call server listening on port ${localServerPort}`);
 });
