@@ -17,22 +17,12 @@ const themeLabel = document.querySelector("#theme-label");
 const soundToggle = document.querySelector("#sound-toggle");
 const mascotButton = document.querySelector("#mascot-button");
 const mascotNote = document.querySelector("#mascot-note");
-const authGate = document.querySelector("#auth-gate");
-const authSessionPanel = document.querySelector("#auth-session");
-const authIdentity = document.querySelector("#auth-identity");
-const authStatus = document.querySelector("#auth-status");
-const providerButtons = [...document.querySelectorAll(".auth-provider")];
-const guestSignInButton = document.querySelector("#guest-sign-in");
-const signOutButton = document.querySelector("#sign-out");
-const senderLabel = document.querySelector("#sender-label");
 
 let selectedRecipient = null;
 let statusTimer;
 let mascotNoteTimer;
 let audioContext;
 let mascotNoteIndex = -1;
-let supabaseClient;
-let currentSession = null;
 
 const dailyAccents = ["gold", "rose", "sage", "ocean", "violet"];
 const mascotMessages = [
@@ -52,10 +42,11 @@ function restoreState() {
     document.documentElement.dataset.theme = "light";
   }
   soundToggle.checked = localStorage.getItem("quick_call_sound") === "on";
+  senderInput.value =
+    localStorage.getItem("quick_call_sender") || localStorage.getItem("destiny_sender") || "";
   updateThemeButton();
   selectRecipient("Sammyy (Samar)");
   updateForm();
-  void initializeAuth();
 }
 
 function selectRecipient(name) {
@@ -75,11 +66,9 @@ function selectRecipient(name) {
 
 function updateForm() {
   charCount.textContent = `${messageInput.value.length} / ${messageInput.maxLength}`;
-  const isGuest = currentSession?.user?.is_anonymous === true;
   sendButton.disabled =
     !selectedRecipient ||
-    !currentSession ||
-    (isGuest && senderInput.value.trim().length === 0) ||
+    senderInput.value.trim().length === 0 ||
     messageInput.value.trim().length === 0;
 }
 
@@ -117,169 +106,12 @@ function playSuccessSound() {
   oscillator.stop(startTime + 0.34);
 }
 
-function setAuthStatus(text, isError = false) {
-  authStatus.textContent = text;
-  authStatus.classList.toggle("error", isError);
-}
-
-function setAuthOptionsEnabled(enabled) {
-  providerButtons.forEach((button) => {
-    button.disabled = !enabled;
-  });
-  guestSignInButton.disabled = !enabled;
-}
-
-function applySession(session) {
-  const user = session?.user;
-  const isGuest = user?.is_anonymous === true;
-  const provider = user?.app_metadata?.provider || user?.identities?.[0]?.provider;
-  const providerNames = {
-    google: "Google",
-    discord: "Discord",
-  };
-
-  if (!session) {
-    currentSession = null;
-    authGate.hidden = false;
-    authSessionPanel.hidden = true;
-    terminal.hidden = true;
-    senderInput.value = "";
-    senderInput.readOnly = false;
-    senderLabel.textContent = "Your guest name";
-    updateForm();
-    return;
-  }
-
-  if (!isGuest && !Object.hasOwn(providerNames, provider)) {
-    currentSession = null;
-    authGate.hidden = true;
-    authSessionPanel.hidden = false;
-    terminal.hidden = true;
-    authIdentity.textContent =
-      "Unsupported sign-in. Please sign out and choose Google, Discord, or guest.";
-    updateForm();
-    return;
-  }
-
-  currentSession = session;
-  authGate.hidden = true;
-  authSessionPanel.hidden = false;
-  terminal.hidden = false;
-
-  if (isGuest) {
-    authIdentity.textContent = "Guest session · unverified";
-    senderInput.value = localStorage.getItem("destiny_guest_name") || "";
-    senderInput.readOnly = false;
-    senderInput.placeholder = "Name to show in Discord...";
-    senderLabel.textContent = "Your guest name";
-  } else {
-    const metadata = user.user_metadata || {};
-    const displayName =
-      [metadata.user_name, metadata.full_name, metadata.name, metadata.preferred_username].find(
-        (value) => typeof value === "string" && value.trim(),
-      )?.trim() || "Member";
-    authIdentity.textContent = `Signed in · ${providerNames[provider]} · ${displayName}`;
-    senderInput.value = displayName;
-    senderInput.readOnly = true;
-    senderInput.placeholder = "Verified account name";
-    senderLabel.textContent = `Signed-in ${providerNames[provider]} name`;
-  }
-
-  setAuthStatus("");
-  updateForm();
-}
-
-async function initializeAuth() {
-  setAuthOptionsEnabled(false);
-  setAuthStatus("Checking sign-in options...");
-
-  try {
-    const response = await fetch("/api/config", { cache: "no-store" });
-    if (!response.ok) throw new Error(`Auth configuration returned ${response.status}`);
-    const config = await response.json();
-
-    if (!config.configured) {
-      setAuthStatus("Sign-in setup is not complete yet. Please try again later.", true);
-      return;
-    }
-    if (!window.supabase?.createClient) {
-      throw new Error("Supabase client library did not load");
-    }
-
-    supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
-    supabaseClient.auth.onAuthStateChange((_event, session) => applySession(session));
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) throw error;
-
-    setAuthOptionsEnabled(true);
-    applySession(data.session);
-    if (!data.session) setAuthStatus("Choose a sign-in option to continue.");
-  } catch (error) {
-    console.error("Could not initialize sign-in:", error);
-    setAuthStatus("Sign-in is unavailable right now. Please try again later.", true);
-  }
-}
-
-providerButtons.forEach((button) => {
-  button.addEventListener("click", async () => {
-    if (!supabaseClient) return;
-    const provider = button.dataset.provider;
-    setAuthOptionsEnabled(false);
-    setAuthStatus(`Opening ${provider} sign-in...`);
-
-    try {
-      const { error } = await supabaseClient.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: window.location.origin },
-      });
-      if (error) throw error;
-    } catch (error) {
-      console.error("OAuth sign-in failed:", error);
-      setAuthOptionsEnabled(true);
-      setAuthStatus("Could not start sign-in. Please try again.", true);
-    }
-  });
-});
-
-guestSignInButton.addEventListener("click", async () => {
-  if (!supabaseClient) return;
-  setAuthOptionsEnabled(false);
-  setAuthStatus("Starting a guest session...");
-  try {
-    const { data, error } = await supabaseClient.auth.signInAnonymously();
-    if (error) throw error;
-    applySession(data.session);
-  } catch (error) {
-    console.error("Guest sign-in failed:", error);
-    setAuthOptionsEnabled(true);
-    setAuthStatus("Could not start a guest session. Please try again.", true);
-  }
-});
-
-signOutButton.addEventListener("click", async () => {
-  if (!supabaseClient) return;
-  signOutButton.disabled = true;
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
-    applySession(null);
-    setAuthStatus("You are signed out.");
-  } catch (error) {
-    console.error("Sign-out failed:", error);
-    setAuthStatus("Could not sign out. Please try again.", true);
-  } finally {
-    signOutButton.disabled = false;
-  }
-});
-
 recipientButtons.forEach((button) => {
   button.addEventListener("click", () => selectRecipient(button.dataset.recipient));
 });
 
 senderInput.addEventListener("input", () => {
-  if (currentSession?.user?.is_anonymous === true) {
-    localStorage.setItem("destiny_guest_name", senderInput.value.trim());
-  }
+  localStorage.setItem("quick_call_sender", senderInput.value.trim());
   updateForm();
 });
 
@@ -358,37 +190,24 @@ confirmSendButton.addEventListener("click", () => {
 });
 
 async function sendMessage() {
-  if (sendButton.disabled || !currentSession) return;
+  if (sendButton.disabled) return;
   sendButton.disabled = true;
   confirmSendButton.disabled = true;
   setStatus("↗ Transmitting...", "sending");
 
   try {
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error || !data.session) {
-      applySession(null);
-      setAuthStatus("Your sign-in expired. Please sign in again.", true);
-      return;
-    }
-    currentSession = data.session;
-
     const response = await fetch("/api/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        sender: currentSession.user.is_anonymous ? senderInput.value.trim() : "",
+        sender: senderInput.value.trim(),
         message: messageInput.value.trim(),
         recipient: selectedRecipient,
-        accessToken: currentSession.access_token,
       }),
     });
 
     const result = await response.json();
     if (!response.ok) {
-      if (response.status === 401) {
-        applySession(null);
-        setAuthStatus("Your sign-in expired. Please sign in again.", true);
-      }
       throw new Error(result.error || `Delivery endpoint returned ${response.status}`);
     }
 

@@ -2,7 +2,6 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { deliverDiscord } = require("./lib/discord");
-const { authenticateSender, getSupabaseConfig } = require("./lib/supabase-auth");
 
 const localServerPort = Number(process.env.PORT || 4174);
 const maxBodyBytes = 8192;
@@ -13,10 +12,6 @@ const staticFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/script.js", ["script.js", "text/javascript; charset=utf-8"]],
-  [
-    "/supabase.js",
-    ["node_modules/@supabase/supabase-js/dist/umd/supabase.js", "text/javascript; charset=utf-8"],
-  ],
 ]);
 
 function sendJson(response, status, body) {
@@ -101,11 +96,12 @@ async function handleSend(request, response) {
     return;
   }
 
+  const sender = typeof data.sender === "string" ? data.sender.trim() : "";
   const message = typeof data.message === "string" ? data.message.trim() : "";
   if (
     data.recipient !== "Sammyy (Samar)" ||
-    (data.sender !== undefined &&
-      (typeof data.sender !== "string" || data.sender.trim().length > 60)) ||
+    sender.length < 1 ||
+    sender.length > 60 ||
     message.length < 1 ||
     message.length > 500
   ) {
@@ -113,13 +109,7 @@ async function handleSend(request, response) {
     return;
   }
 
-  const identity = await authenticateSender(data.accessToken, data.sender);
-  if (identity.error) {
-    sendJson(response, identity.status, { error: identity.error });
-    return;
-  }
-
-  const result = await deliverDiscord(identity.sender, message);
+  const result = await deliverDiscord(`Unverified · ${sender}`, message);
   sendJson(response, 200, {
     delivered: result.delivered ? [result.channel] : [],
     failed: result.delivered ? [] : [{ channel: result.channel, reason: result.reason }],
@@ -131,17 +121,6 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === "GET" && pathname === "/health") {
     sendJson(response, 200, { ok: true });
-    return;
-  }
-  if (request.method === "GET" && pathname === "/api/config") {
-    const config = getSupabaseConfig();
-    sendJson(
-      response,
-      200,
-      config
-        ? { configured: true, supabaseUrl: config.url, supabaseAnonKey: config.anonKey }
-        : { configured: false },
-    );
     return;
   }
   if (request.method === "POST" && pathname === "/api/send") {

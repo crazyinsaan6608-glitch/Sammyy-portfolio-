@@ -1,5 +1,4 @@
 const { deliverDiscord } = require("../lib/discord");
-const { authenticateSender } = require("../lib/supabase-auth");
 
 const maxBodyBytes = 8192;
 const rateLimitWindowMs = 10 * 60 * 1000;
@@ -68,11 +67,12 @@ module.exports = async function handler(request, response) {
     return;
   }
 
+  const sender = typeof data.sender === "string" ? data.sender.trim() : "";
   const message = typeof data.message === "string" ? data.message.trim() : "";
   if (
     data.recipient !== "Sammyy (Samar)" ||
-    (data.sender !== undefined &&
-      (typeof data.sender !== "string" || data.sender.trim().length > 60)) ||
+    sender.length < 1 ||
+    sender.length > 60 ||
     message.length < 1 ||
     message.length > 500
   ) {
@@ -80,13 +80,7 @@ module.exports = async function handler(request, response) {
     return;
   }
 
-  const identity = await authenticateSender(data.accessToken, data.sender);
-  if (identity.error) {
-    reply(response, identity.status, { error: identity.error });
-    return;
-  }
-
-  const result = await deliverDiscord(identity.sender, message);
+  const result = await deliverDiscord(`Unverified · ${sender}`, message);
   reply(response, 200, {
     delivered: result.delivered ? [result.channel] : [],
     failed: result.delivered ? [] : [{ channel: result.channel, reason: result.reason }],
