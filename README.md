@@ -19,6 +19,9 @@ browser code or committed files:
 Messages are sent to the configured Discord channel and ping the configured
 recipient. Other mentions in visitor-submitted messages are suppressed. Restart
 the server after setting or changing the webhook secret.
+Each Discord notification includes a readable message field and a 16:9 PNG
+poster; the bundled Noto Sans Devanagari font keeps Hindi text legible in the
+image.
 
 ## Deploy to Vercel
 

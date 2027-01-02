@@ -7,7 +7,7 @@
     { "source": "/status", "destination": "/status.html" }
   ],
   "functions": {
-    "api/send.js": { "maxDuration": 30 },
+    "api/send.js": { "maxDuration": 30, "includeFiles": "assets/fonts/**" },
     "api/private-status.js": { "maxDuration": 30 }
   },
   "headers": [

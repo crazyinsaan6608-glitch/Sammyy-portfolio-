@@ -38,6 +38,25 @@ test("keeps the poster 16:9 for the longest accepted message", async () => {
   assert.equal(metadata.height, 675);
 });
 
+test("renders a fixed-size poster for Devanagari messages", async () => {
+  const poster = await createMessagePoster(
+    "Unverified · Rahul",
+    "भाई मुझे शाम को कॉल कर लेना, बहुत जरूरी बात करनी है।",
+    {
+      reason: "Call me back",
+      callTime: "Evening",
+      timeZone: "Asia/Kolkata",
+      urgent: false,
+      receipt: "QC-123456ABCDEF",
+    },
+  );
+  const metadata = await sharp(poster).metadata();
+
+  assert.equal(metadata.format, "png");
+  assert.equal(metadata.width, 1200);
+  assert.equal(metadata.height, 675);
+});
+
 test("wraps long words without losing message characters", () => {
   const text = `${"x".repeat(90)} final`;
   const lines = wrapText(text, 40);

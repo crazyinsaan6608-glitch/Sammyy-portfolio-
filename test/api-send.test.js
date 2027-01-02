@@ -82,12 +82,13 @@ test("sends a visitor message without sign-in and marks its name unverified", as
   assert.equal(embed.color, 0xc4472a);
   assert.equal(embed.title, "Urgent · Call me back");
   assert.deepEqual(embed.image, { url: "attachment://quick-call-poster.png" });
-  assert.deepEqual(embed.fields.slice(0, 2), [
+  assert.deepEqual(embed.fields.slice(0, 3), [
+    { name: "Message", value: "Hello", inline: false },
     { name: "From", value: "Unverified · Sam", inline: true },
     { name: "Priority", value: "URGENT", inline: true },
   ]);
-  assert.match(embed.fields[2].value, /^Evening \(Asia\/(Kolkata|Calcutta)\)$/);
-  assert.match(embed.fields[3].value, /^QC-[A-F0-9]{12}$/);
+  assert.match(embed.fields[3].value, /^Evening \(Asia\/(Kolkata|Calcutta)\)$/);
+  assert.match(embed.fields[4].value, /^QC-[A-F0-9]{12}$/);
   assert.equal(embed.footer.text, "Quick Call · Sender name is unverified");
   assert.match(response.body.receipt, /^QC-[A-F0-9]{12}$/);
   assert.equal(posterFile.name, "quick-call-poster.png");
@@ -125,7 +126,7 @@ test("uses the calm card color for non-urgent messages", async () => {
 
   assert.equal(response.statusCode, 200);
   assert.equal(discordPayload.embeds[0].color, 0xc9a84c);
-  assert.equal(discordPayload.embeds[0].fields[1].value, "Normal");
+  assert.equal(discordPayload.embeds[0].fields[2].value, "Normal");
 });
 
 test("saves full message details to private analytics only after Discord accepts it", async () => {
