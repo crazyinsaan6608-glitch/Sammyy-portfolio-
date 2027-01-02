@@ -11,6 +11,11 @@
 }
 
 .receipt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
   margin: 8px 0 -12px;
   color: var(--gold-light);
   text-align: center;
@@ -19,6 +24,11 @@
 
 .receipt[hidden] {
   display: none;
+}
+
+.receipt-copy {
+  min-height: 30px;
+  color: var(--gold-light);
 }
 
 :root[data-theme="light"] {
@@ -292,6 +302,18 @@ h1 {
   font: 400 0.58rem/1.5 "Space Mono", monospace;
 }
 
+.field-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -10px;
+}
+
+.field-meta .identity-note {
+  margin: 0;
+}
+
 .draft-state {
   display: grid;
   gap: 4px;
@@ -511,6 +533,19 @@ textarea {
 .char-count {
   color: var(--muted);
   font: 400 0.58rem "Space Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.char-count.near-limit {
+  color: #e07960;
+}
+
+.keyboard-hint {
+  margin: -10px 0 0;
+  color: var(--muted);
+  text-align: center;
+  font: 400 0.54rem/1.5 "Space Mono", monospace;
 }
 
 .text-button {
@@ -692,6 +727,21 @@ textarea:focus {
 
 .status.error {
   color: #e07960;
+}
+
+.connection-status {
+  margin: 10px 0 -12px;
+  color: #e07960;
+  text-align: center;
+  font: 700 0.62rem/1.5 "Space Mono", monospace;
+}
+
+.connection-status[hidden] {
+  display: none;
+}
+
+.terminal form[aria-busy="true"] {
+  cursor: progress;
 }
 
 .preview-dialog {

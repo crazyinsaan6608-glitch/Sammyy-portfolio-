@@ -43,6 +43,8 @@ Quick Call can be installed as a PWA, keeps the static form shell available
 offline for drafting, and creates same-origin QR codes for links that prefill
 only the reason, call time, urgency, and language. Name and message stay out of
 shared links; the clear-details button removes saved form data from that browser.
+The form shows draft-save and offline state, supports a keyboard review shortcut,
+offers native sharing where available, and lets visitors copy delivery receipts.
 
 ## Discord `/website status` command
 

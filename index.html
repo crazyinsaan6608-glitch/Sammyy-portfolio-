@@ -92,11 +92,14 @@
         <p class="step" data-i18n="nameAndMessage">02 — Your Name &amp; Message</p>
         <form id="message-form">
           <label class="sr-only" for="sender" data-i18n="senderLabel">Your name (unverified)</label>
-          <input id="sender" name="sender" type="text" placeholder="Your name (unverified)..." data-i18n-placeholder="senderPlaceholder" maxlength="60" autocomplete="name" />
-          <p class="identity-note" data-i18n="identityNote">No sign-in needed. Names are unverified.</p>
+          <input id="sender" name="sender" type="text" placeholder="Your name (unverified)..." data-i18n-placeholder="senderPlaceholder" maxlength="60" autocomplete="name" required />
+          <div class="field-meta">
+            <p class="identity-note" data-i18n="identityNote">No sign-in needed. Names are unverified.</p>
+            <span id="sender-count" class="char-count" aria-live="off">0 / 60</span>
+          </div>
 
           <label class="sr-only" for="message" data-i18n="messageLabel">Your message</label>
-          <textarea id="message" name="message" placeholder="Transmit your message..." data-i18n-placeholder="messagePlaceholder" maxlength="500"></textarea>
+          <textarea id="message" name="message" placeholder="Transmit your message..." data-i18n-placeholder="messagePlaceholder" maxlength="500" required></textarea>
           <div class="draft-state">
             <p class="draft-note" data-i18n="draftNote">Your draft is saved only in this browser.</p>
             <p id="draft-save-state" class="draft-save-state" role="status" aria-live="polite" hidden></p>
@@ -130,6 +133,7 @@
             <span id="char-count" class="char-count" aria-live="off">0 / 500</span>
             <button id="clear-message" class="text-button" type="button" data-i18n="clearMessage">Clear message</button>
           </div>
+          <p class="keyboard-hint" data-i18n="keyboardHint">Tip: press Ctrl/⌘ + Enter to review your message.</p>
 
           <div class="quick-starts" aria-label="Quick message starters" data-i18n-aria="quickStarts">
             <span class="quick-start-label" data-i18n="quickStart">QUICK START</span>
@@ -155,8 +159,12 @@
           <button id="install-app" class="text-button" type="button" data-i18n="installApp">Install Quick Call</button>
         </div>
 
-        <p id="status" class="status" role="status" aria-live="polite"></p>
-        <p id="receipt" class="receipt" role="status" aria-live="polite" hidden></p>
+        <p id="connection-status" class="connection-status" role="status" aria-live="polite" hidden></p>
+        <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="receipt" class="receipt" role="status" aria-live="polite" hidden>
+          <span id="receipt-text"></span>
+          <button id="copy-receipt" class="receipt-copy text-button" type="button" data-i18n="copyReceipt">Copy receipt</button>
+        </div>
       </section>
 
       <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">

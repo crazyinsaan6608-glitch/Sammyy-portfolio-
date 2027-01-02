@@ -6,6 +6,7 @@ const form = document.querySelector("#message-form");
 const status = document.querySelector("#status");
 const terminal = document.querySelector(".terminal");
 const charCount = document.querySelector("#char-count");
+const senderCount = document.querySelector("#sender-count");
 const clearMessageButton = document.querySelector("#clear-message");
 const previewDialog = document.querySelector("#preview-dialog");
 const previewSender = document.querySelector("#preview-sender");
@@ -24,6 +25,7 @@ const shareQrImage = document.querySelector("#share-qr");
 const shareStatus = document.querySelector("#share-status");
 const copyShareButton = document.querySelector("#copy-share");
 const closeShareButton = document.querySelector("#close-share");
+const connectionStatus = document.querySelector("#connection-status");
 const soundToggle = document.querySelector("#sound-toggle");
 const mascotButton = document.querySelector("#mascot-button");
 const mascotNote = document.querySelector("#mascot-note");
@@ -33,6 +35,8 @@ const callTimeInput = document.querySelector("#call-time");
 const urgentInput = document.querySelector("#urgent");
 const timeZoneNote = document.querySelector("#time-zone-note");
 const receipt = document.querySelector("#receipt");
+const receiptText = document.querySelector("#receipt-text");
+const copyReceiptButton = document.querySelector("#copy-receipt");
 const previewReason = document.querySelector("#preview-reason");
 const previewTime = document.querySelector("#preview-time");
 const previewUrgent = document.querySelector("#preview-urgent");
@@ -43,6 +47,7 @@ let mascotNoteTimer;
 let audioContext;
 let mascotNoteIndex = -1;
 let deferredInstallPrompt = null;
+let isSending = false;
 const initialLanguage = new URLSearchParams(window.location.search).get("lang");
 let language =
   initialLanguage === "hi" || initialLanguage === "en"
@@ -71,12 +76,17 @@ const messages = {
     shareUrlLabel: "Share link",
     close: "Close",
     copyLink: "Copy link",
+    copyReceipt: "Copy receipt",
+    receiptCopied: "Receipt copied",
+    receiptCopyFailed: "Could not copy the receipt. Select its code to copy it.",
     copied: "Link copied",
     copyFailed: "Could not copy. Select and copy the link above.",
     qrFailed: "Could not create the QR code. Try copying the link instead.",
     savedDataCleared: "Saved details cleared from this browser.",
     installFailed: "Could not start installation. Use your browser menu to install.",
     installManual: "Use your browser menu and choose “Install” or “Add to Home Screen”.",
+    keyboardHint: "Tip: press Ctrl/⌘ + Enter to review your message.",
+    offline: "You’re offline. Drafts are saved here; sending needs internet.",
     mascotAria: "Say hello to your cosmic buddy",
     messageForm: "Message transmission form",
     spotifyTitle: "Spotify player: The Child In Us",
@@ -166,12 +176,17 @@ const messages = {
     shareUrlLabel: "Share link",
     close: "Band karein",
     copyLink: "Link copy karein",
+    copyReceipt: "Receipt copy karein",
+    receiptCopied: "Receipt copy ho gayi",
+    receiptCopyFailed: "Receipt copy nahi hui. Code select karke copy karein.",
     copied: "Link copy ho gaya",
     copyFailed: "Copy nahi hua. Upar wale link ko select karke copy karein.",
     qrFailed: "QR code nahi bana. Link copy karke try karein.",
     savedDataCleared: "Saved details is browser se saaf ho gayi.",
     installFailed: "Install shuru nahi hua. Browser menu se install karein.",
     installManual: "Browser menu kholkar “Install” ya “Add to Home Screen” chunein.",
+    keyboardHint: "Tip: message review karne ke liye Ctrl/⌘ + Enter dabayein.",
+    offline: "Internet nahi hai. Draft save rahega; bhejne ke liye internet chahiye.",
     mascotAria: "Apne cosmic buddy ko hello bolein",
     messageForm: "Message bhejne ka form",
     spotifyTitle: "Spotify player: The Child In Us",
@@ -327,7 +342,7 @@ function applyLanguage() {
   updateThemeButton();
   updateTimeZoneNote();
   if (!receipt.hidden && receipt.dataset.reference) {
-    receipt.textContent = t("receipt", { id: receipt.dataset.reference });
+    receiptText.textContent = t("receipt", { id: receipt.dataset.reference });
   }
 }
 
@@ -375,10 +390,25 @@ function selectRecipient(name) {
 
 function updateForm() {
   charCount.textContent = `${messageInput.value.length} / ${messageInput.maxLength}`;
+  senderCount.textContent = `${senderInput.value.length} / ${senderInput.maxLength}`;
+  charCount.classList.toggle(
+    "near-limit",
+    messageInput.value.length >= messageInput.maxLength - 50,
+  );
   sendButton.disabled =
     !selectedRecipient ||
     senderInput.value.trim().length === 0 ||
-    messageInput.value.trim().length === 0;
+    messageInput.value.trim().length === 0 ||
+    !navigator.onLine ||
+    isSending;
+  confirmSendButton.disabled = !navigator.onLine || isSending;
+}
+
+function updateConnectionStatus() {
+  const offline = !navigator.onLine;
+  connectionStatus.hidden = !offline;
+  connectionStatus.textContent = offline ? t("offline") : "";
+  updateForm();
 }
 
 function updateThemeButton() {
@@ -422,7 +452,7 @@ languageToggle.addEventListener("click", () => {
   applyLanguage();
 });
 
-shareButton.addEventListener("click", () => {
+shareButton.addEventListener("click", async () => {
   const shareUrl = new URL("/", window.location.origin);
   shareUrl.searchParams.set("reason", reasonInput.value);
   shareUrl.searchParams.set("callTime", callTimeInput.value);
@@ -431,6 +461,19 @@ shareButton.addEventListener("click", () => {
 
   shareUrlInput.value = shareUrl.toString();
   shareStatus.textContent = "";
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: "Quick Call",
+        text: t("sharePrivacy"),
+        url: shareUrl.toString(),
+      });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      console.error("Native sharing failed; showing QR and copy options:", error);
+    }
+  }
   shareQrImage.src = `/api/qr?data=${encodeURIComponent(shareUrl.toString())}`;
   shareDialog.showModal();
 });
@@ -454,6 +497,19 @@ copyShareButton.addEventListener("click", async () => {
 
 closeShareButton.addEventListener("click", () => shareDialog.close());
 
+copyReceiptButton.addEventListener("click", async () => {
+  const reference = receipt.dataset.reference;
+  if (!reference) return;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable");
+    await navigator.clipboard.writeText(reference);
+    setStatus(t("receiptCopied"), "success");
+  } catch (error) {
+    console.error("Could not copy the delivery receipt:", error);
+    setStatus(t("receiptCopyFailed"), "error");
+  }
+});
+
 clearSavedDataButton.addEventListener("click", () => {
   [
     "quick_call_sender",
@@ -476,7 +532,7 @@ clearSavedDataButton.addEventListener("click", () => {
   callTimeInput.value = "anytime";
   urgentInput.checked = false;
   receipt.hidden = true;
-  receipt.textContent = "";
+  receiptText.textContent = "";
   delete receipt.dataset.reference;
   setStatus(t("savedDataCleared"), "success");
   updateForm();
@@ -516,6 +572,13 @@ if (window.matchMedia("(display-mode: standalone)").matches) {
 senderInput.addEventListener("input", () => {
   localStorage.setItem("quick_call_sender", senderInput.value.trim());
   updateForm();
+});
+
+messageInput.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    if (!sendButton.disabled) form.requestSubmit();
+  }
 });
 
 messageInput.addEventListener("input", () => {
@@ -612,6 +675,7 @@ form.addEventListener("submit", (event) => {
   previewUrgent.textContent = urgentInput.checked ? t("urgent") : t("normal");
   previewMessage.textContent = messageInput.value.trim();
   setStatus("");
+  confirmSendButton.disabled = !navigator.onLine || isSending;
   previewDialog.showModal();
 });
 
@@ -626,9 +690,16 @@ confirmSendButton.addEventListener("click", () => {
 });
 
 async function sendMessage() {
-  if (sendButton.disabled) return;
-  sendButton.disabled = true;
-  confirmSendButton.disabled = true;
+  if (isSending) return;
+  if (!navigator.onLine) {
+    setStatus(t("offline"), "error");
+    updateConnectionStatus();
+    return;
+  }
+  if (!senderInput.value.trim() || !messageInput.value.trim()) return;
+  isSending = true;
+  form.setAttribute("aria-busy", "true");
+  updateForm();
   receipt.hidden = true;
   delete receipt.dataset.reference;
   setStatus(t("transmitting"), "sending");
@@ -664,7 +735,7 @@ async function sendMessage() {
         setStatus(t("transmitted"), "success");
         if (result.receipt) {
           receipt.dataset.reference = result.receipt;
-          receipt.textContent = t("receipt", { id: result.receipt });
+          receiptText.textContent = t("receipt", { id: result.receipt });
           receipt.hidden = false;
         }
         terminal.classList.remove("sent");
@@ -686,7 +757,8 @@ async function sendMessage() {
     console.error("Message delivery failed:", error);
     setStatus(t("sendFailed", { reason: error.message || "unknown error" }), "error");
   } finally {
-    confirmSendButton.disabled = false;
+    isSending = false;
+    form.removeAttribute("aria-busy");
     updateForm();
   }
 
@@ -694,6 +766,9 @@ async function sendMessage() {
 }
 
 restoreState();
+updateConnectionStatus();
+window.addEventListener("online", updateConnectionStatus);
+window.addEventListener("offline", updateConnectionStatus);
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
