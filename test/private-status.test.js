@@ -67,6 +67,17 @@ test("requires a strong configured password and same-origin requests", async () 
   });
   assert.equal(noPassword.status, 503);
 
+  const tenCharacterPassword = "aB3dE5gH7j";
+  const acceptedPassword = await handlePrivateStatus({
+    method: "POST",
+    headers,
+    body: { password: tenCharacterPassword },
+    address: "private-status-ten-character-test",
+    environment: { ...environment, STATUS_PAGE_PASSWORD: tenCharacterPassword },
+    fetchImpl: mockFetch,
+  });
+  assert.equal(acceptedPassword.status, 200);
+
   const crossOrigin = await handlePrivateStatus({
     method: "POST",
     headers: { ...headers, origin: "https://attacker.example" },

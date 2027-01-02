@@ -34,7 +34,7 @@ npx vercel deploy --prod
 The production URL is `https://sammyy-call-ten.vercel.app`.
 The owner-only status page is available at `/status`; set
 `STATUS_PAGE_PASSWORD` as a Vercel Production environment variable to a unique
-passphrase of at least 16 characters, then redeploy. The password is checked
+password of at least 10 characters, then redeploy. The password is checked
 server-side and never saved in browser storage.
 
 No sign-in is required. Visitors enter a display name and message; Discord
