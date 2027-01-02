@@ -10,6 +10,17 @@
   --muted: #8b8581;
 }
 
+.receipt {
+  margin: 8px 0 -12px;
+  color: var(--gold-light);
+  text-align: center;
+  font: 700 0.62rem "Space Mono", monospace;
+}
+
+.receipt[hidden] {
+  display: none;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
   --page-bg: #f4efe6;
@@ -115,10 +126,10 @@ body::before {
   padding: 48px 20px 42px;
 }
 
-.theme-toggle {
+.theme-toggle,
+.language-toggle {
   position: absolute;
   top: 18px;
-  right: 22px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -133,7 +144,16 @@ body::before {
   transition: 180ms ease;
 }
 
-.theme-toggle:hover {
+.theme-toggle {
+  right: 22px;
+}
+
+.language-toggle {
+  left: 22px;
+}
+
+.theme-toggle:hover,
+.language-toggle:hover {
   border-color: var(--gold);
   color: var(--gold-light);
 }
@@ -256,6 +276,52 @@ h1 {
   font: 400 0.58rem/1.5 "Space Mono", monospace;
 }
 
+.draft-note,
+.field-note {
+  margin: -10px 0 0;
+  color: var(--muted);
+  font: 400 0.56rem/1.5 "Space Mono", monospace;
+}
+
+.message-options {
+  display: grid;
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.field-label {
+  margin-bottom: -7px;
+  color: var(--muted);
+  font: 700 0.58rem "Space Mono", monospace;
+}
+
+select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  background: #111116;
+  color: var(--paper);
+  font: 400 0.72rem "Space Mono", monospace;
+}
+
+.urgent-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font: 400 0.58rem/1.5 "Space Mono", monospace;
+  cursor: pointer;
+}
+
+.urgent-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--rust);
+}
+
 .corner {
   position: absolute;
   width: 15px;
@@ -340,8 +406,10 @@ h1 {
 .recipient:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+select:focus-visible,
 .send:focus-visible,
 .theme-toggle:focus-visible,
+.language-toggle:focus-visible,
 .starter:focus-visible,
 .text-button:focus-visible,
 .sound-toggle input:focus-visible {

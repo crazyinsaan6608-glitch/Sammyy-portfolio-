@@ -19,13 +19,16 @@
     <div class="glow glow-rust" aria-hidden="true"></div>
 
     <main class="shell">
+      <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Hindi">
+        हिंदी
+      </button>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme">
         <span aria-hidden="true">◐</span>
-        <span id="theme-label">Light mode</span>
+        <span id="theme-label" data-i18n="lightMode">Light mode</span>
       </button>
 
       <header class="masthead">
-        <p class="eyebrow"><span></span> Transmission System <span></span></p>
+        <p class="eyebrow"><span></span> <span data-i18n="eyebrow">Transmission System</span> <span></span></p>
         <div class="title-row">
           <h1>Quick<br />Call</h1>
           <button
@@ -33,6 +36,7 @@
             class="mascot-button"
             type="button"
             aria-label="Say hello to your cosmic buddy"
+            data-i18n-aria="mascotAria"
           >
             <svg class="mascot" viewBox="0 0 96 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -62,16 +66,16 @@
             </svg>
           </button>
         </div>
-        <p class="tagline">// direct line — no noise</p>
+        <p class="tagline" data-i18n="tagline">// direct line — no noise</p>
         <p id="mascot-note" class="mascot-note" role="status" aria-live="polite" hidden></p>
       </header>
 
-      <section class="terminal" aria-label="Message transmission form">
+      <section class="terminal" aria-label="Message transmission form" data-i18n-aria="messageForm">
         <div class="corner corner-tl" aria-hidden="true"></div>
         <div class="corner corner-br" aria-hidden="true"></div>
 
-        <p class="step">01 — Choose Recipient</p>
-        <div class="recipients" role="radiogroup" aria-label="Recipient">
+        <p class="step" data-i18n="chooseRecipient">01 — Choose Recipient</p>
+        <div class="recipients" role="radiogroup" aria-label="Recipient" data-i18n-aria="recipient">
           <button class="recipient gold" type="button" role="radio" aria-checked="false" data-recipient="Sammyy (Samar)">
             <span class="symbol">◉</span>
             <span>Sammyy (Samar)</span>
@@ -80,64 +84,94 @@
 
         <div class="divider"></div>
 
-        <p class="step">02 — Your Name &amp; Message</p>
+        <p class="step" data-i18n="nameAndMessage">02 — Your Name &amp; Message</p>
         <form id="message-form">
-          <label class="sr-only" for="sender">Your name (unverified)</label>
-          <input id="sender" name="sender" type="text" placeholder="Your name (unverified)..." maxlength="60" autocomplete="name" />
-          <p class="identity-note">No sign-in needed. Names are unverified.</p>
+          <label class="sr-only" for="sender" data-i18n="senderLabel">Your name (unverified)</label>
+          <input id="sender" name="sender" type="text" placeholder="Your name (unverified)..." data-i18n-placeholder="senderPlaceholder" maxlength="60" autocomplete="name" />
+          <p class="identity-note" data-i18n="identityNote">No sign-in needed. Names are unverified.</p>
 
-          <label class="sr-only" for="message">Your message</label>
-          <textarea id="message" name="message" placeholder="Transmit your message..." maxlength="500"></textarea>
+          <label class="sr-only" for="message" data-i18n="messageLabel">Your message</label>
+          <textarea id="message" name="message" placeholder="Transmit your message..." data-i18n-placeholder="messagePlaceholder" maxlength="500"></textarea>
+          <p class="draft-note" data-i18n="draftNote">Your draft is saved only in this browser.</p>
+
+          <div class="message-options">
+            <label class="field-label" for="reason" data-i18n="reasonLabel">Message reason</label>
+            <select id="reason" name="reason" aria-label="Message reason" data-i18n-aria="reasonLabel">
+              <option value="call-back" data-i18n="reasonCallBack">Call me back</option>
+              <option value="checking-in" data-i18n="reasonCheckingIn">Just checking in</option>
+              <option value="catch-up" data-i18n="reasonCatchUp">Want to catch up</option>
+              <option value="other" data-i18n="reasonOther">Something else</option>
+            </select>
+
+            <label class="field-label" for="call-time" data-i18n="callTimeLabel">Preferred call time</label>
+            <select id="call-time" name="call-time" aria-label="Preferred call time" data-i18n-aria="callTimeLabel">
+              <option value="anytime" data-i18n="timeAnytime">Anytime</option>
+              <option value="morning" data-i18n="timeMorning">Morning</option>
+              <option value="afternoon" data-i18n="timeAfternoon">Afternoon</option>
+              <option value="evening" data-i18n="timeEvening">Evening</option>
+            </select>
+            <p id="time-zone-note" class="field-note"></p>
+
+            <label class="urgent-toggle">
+              <input id="urgent" name="urgent" type="checkbox" />
+              <span data-i18n="urgentLabel">Mark as urgent (highlight only; no extra ping)</span>
+            </label>
+          </div>
 
           <div class="message-tools">
             <span id="char-count" class="char-count" aria-live="off">0 / 500</span>
-            <button id="clear-message" class="text-button" type="button">Clear message</button>
+            <button id="clear-message" class="text-button" type="button" data-i18n="clearMessage">Clear message</button>
           </div>
 
-          <div class="quick-starts" aria-label="Quick message starters">
-            <span class="quick-start-label">QUICK START</span>
-            <button class="starter" type="button" data-message="Hey, call me when you’re free.">Call me when free</button>
-            <button class="starter" type="button" data-message="Hey, just checking in.">Just checking in</button>
-            <button class="starter" type="button" data-message="Miss you! Hope we can catch up soon.">Miss you</button>
-            <button class="starter" type="button" data-message="Hey, it’s urgent. Please call me when you can.">Urgent call</button>
+          <div class="quick-starts" aria-label="Quick message starters" data-i18n-aria="quickStarts">
+            <span class="quick-start-label" data-i18n="quickStart">QUICK START</span>
+            <button class="starter" type="button" data-message="Hey, call me when you’re free." data-message-hi="Jab free ho toh mujhe call karna." data-i18n="starterCallBack">Call me when free</button>
+            <button class="starter" type="button" data-message="Hey, just checking in." data-message-hi="Bas tumhara haal pooch raha hoon." data-i18n="starterCheckingIn">Just checking in</button>
+            <button class="starter" type="button" data-message="Miss you! Hope we can catch up soon." data-message-hi="Yaad aa rahi hai! Jaldi baat karte hain." data-i18n="starterMissYou">Miss you</button>
+            <button class="starter" type="button" data-message="Hey, it’s urgent. Please call me when you can." data-message-hi="Zaroori baat hai, please jab ho sake call karna." data-i18n="starterUrgent">Urgent call</button>
           </div>
 
           <button id="send" class="send" type="submit" disabled>
-            <span>Transmit</span>
+            <span data-i18n="transmit">Transmit</span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
           <label class="sound-toggle">
             <input id="sound-toggle" type="checkbox" />
-            <span>Play a tiny sound on success</span>
+            <span data-i18n="successSound">Play a tiny sound on success</span>
           </label>
         </form>
 
         <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p id="receipt" class="receipt" role="status" aria-live="polite" hidden></p>
       </section>
 
       <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
-        <p class="step">FINAL CHECK</p>
-        <h2 id="preview-title">Review transmission</h2>
+        <p class="step" data-i18n="finalCheck">FINAL CHECK</p>
+        <h2 id="preview-title" data-i18n="reviewTransmission">Review transmission</h2>
         <div class="preview-card">
-          <p class="preview-field"><span>FROM</span><strong id="preview-sender"></strong></p>
-          <p class="preview-field"><span>TO</span><strong>Sammyy (Samar)</strong></p>
-          <p class="preview-label">MESSAGE</p>
+          <p class="preview-field"><span data-i18n="from">FROM</span><strong id="preview-sender"></strong></p>
+          <p class="preview-field"><span data-i18n="to">TO</span><strong>Sammyy (Samar)</strong></p>
+          <p class="preview-field"><span data-i18n="reason">REASON</span><strong id="preview-reason"></strong></p>
+          <p class="preview-field"><span data-i18n="preferredTime">CALL TIME</span><strong id="preview-time"></strong></p>
+          <p class="preview-field"><span data-i18n="priority">PRIORITY</span><strong id="preview-urgent"></strong></p>
+          <p class="preview-label" data-i18n="message">MESSAGE</p>
           <p id="preview-message" class="preview-message"></p>
         </div>
         <div class="preview-actions">
-          <button id="edit-message" class="text-button" type="button">Back to edit</button>
+          <button id="edit-message" class="text-button" type="button" data-i18n="backToEdit">Back to edit</button>
           <button id="confirm-send" class="send" type="button">
-            <span>Confirm &amp; transmit</span>
+            <span data-i18n="confirmTransmit">Confirm &amp; transmit</span>
             <span class="arrow" aria-hidden="true">→</span>
           </button>
         </div>
       </dialog>
 
-      <section class="music-panel" aria-label="Music player">
-        <p class="music-caption">SOUNDTRACK // THE CHILD IN US</p>
+      <section class="music-panel" aria-label="Music player" data-i18n-aria="musicPlayer">
+        <p class="music-caption" data-i18n="soundtrack">SOUNDTRACK // THE CHILD IN US</p>
         <div class="music-frame">
           <iframe
             title="Spotify player: The Child In Us"
+            data-i18n-title="spotifyTitle"
             src="https://open.spotify.com/embed/track/6bl2cA03RSC3uodBpq66Jt?utm_source=oembed"
             width="100%"
             height="152"
@@ -148,7 +182,7 @@
         </div>
       </section>
 
-      <footer>Quick Call <span>·</span> Secure Channel <span>·</span> Always On</footer>
+      <footer><span data-i18n="footer">Quick Call · Secure Channel · Always On</span></footer>
     </main>
 
     <script src="script.js"></script>

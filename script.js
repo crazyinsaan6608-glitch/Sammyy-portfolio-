@@ -14,23 +14,181 @@ const editMessageButton = document.querySelector("#edit-message");
 const confirmSendButton = document.querySelector("#confirm-send");
 const themeToggle = document.querySelector("#theme-toggle");
 const themeLabel = document.querySelector("#theme-label");
+const languageToggle = document.querySelector("#language-toggle");
 const soundToggle = document.querySelector("#sound-toggle");
 const mascotButton = document.querySelector("#mascot-button");
 const mascotNote = document.querySelector("#mascot-note");
+const reasonInput = document.querySelector("#reason");
+const callTimeInput = document.querySelector("#call-time");
+const urgentInput = document.querySelector("#urgent");
+const timeZoneNote = document.querySelector("#time-zone-note");
+const receipt = document.querySelector("#receipt");
+const previewReason = document.querySelector("#preview-reason");
+const previewTime = document.querySelector("#preview-time");
+const previewUrgent = document.querySelector("#preview-urgent");
 
 let selectedRecipient = null;
 let statusTimer;
 let mascotNoteTimer;
 let audioContext;
 let mascotNoteIndex = -1;
+let language = localStorage.getItem("quick_call_language") === "hi" ? "hi" : "en";
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const dailyAccents = ["gold", "rose", "sage", "ocean", "violet"];
-const mascotMessages = [
-  "You’ve got this! Sending a cosmic high-five ✨",
-  "Tiny buddy says: go make someone’s day 🌟",
-  "A little hello from the stars ☄️",
-  "You’re doing great. Keep shining 💫",
-];
+const messages = {
+  en: {
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
+    switchThemeLight: "Switch to light theme",
+    switchThemeDark: "Switch to dark theme",
+    switchHindi: "Switch to Hindi",
+    switchEnglish: "Switch to English",
+    mascotAria: "Say hello to your cosmic buddy",
+    messageForm: "Message transmission form",
+    spotifyTitle: "Spotify player: The Child In Us",
+    eyebrow: "Transmission System",
+    tagline: "// direct line — no noise",
+    chooseRecipient: "01 — Choose Recipient",
+    recipient: "Recipient",
+    nameAndMessage: "02 — Your Name & Message",
+    senderLabel: "Your name (unverified)",
+    senderPlaceholder: "Your name (unverified)...",
+    identityNote: "No sign-in needed. Names are unverified.",
+    messageLabel: "Your message",
+    messagePlaceholder: "Transmit your message...",
+    draftNote: "Your draft is saved only in this browser.",
+    reasonLabel: "Message reason",
+    reasonCallBack: "Call me back",
+    reasonCheckingIn: "Just checking in",
+    reasonCatchUp: "Want to catch up",
+    reasonOther: "Something else",
+    callTimeLabel: "Preferred call time",
+    timeZoneNote: "Times use your local time: {zone}",
+    timeAnytime: "Anytime",
+    timeMorning: "Morning",
+    timeAfternoon: "Afternoon",
+    timeEvening: "Evening",
+    urgentLabel: "Mark as urgent (highlight only; no extra ping)",
+    clearMessage: "Clear message",
+    quickStarts: "Quick message starters",
+    quickStart: "QUICK START",
+    starterCallBack: "Call me when free",
+    starterCheckingIn: "Just checking in",
+    starterMissYou: "Miss you",
+    starterUrgent: "Urgent call",
+    transmit: "Transmit",
+    successSound: "Play a tiny sound on success",
+    finalCheck: "FINAL CHECK",
+    reviewTransmission: "Review transmission",
+    from: "FROM",
+    to: "TO",
+    reason: "REASON",
+    preferredTime: "CALL TIME",
+    priority: "PRIORITY",
+    message: "MESSAGE",
+    backToEdit: "Back to edit",
+    confirmTransmit: "Confirm & transmit",
+    musicPlayer: "Music player",
+    soundtrack: "SOUNDTRACK // THE CHILD IN US",
+    footer: "Quick Call · Secure Channel · Always On",
+    urgent: "URGENT",
+    normal: "Normal",
+    transmitting: "↗ Transmitting...",
+    transmitted: "✓ Transmitted",
+    sentPartial: "⚠ Sent to {delivered}; not sent to {failed}",
+    notDelivered: "✕ Not delivered: {reason}",
+    sendFailed: "✕ Message not sent: {reason}",
+    receipt: "Receipt: {id}",
+    soundUnsupported: "This browser does not support the success sound",
+    soundEnableFailed: "Could not enable the success sound",
+    mascotMessages: [
+      "You’ve got this! Sending a cosmic high-five ✨",
+      "Tiny buddy says: go make someone’s day 🌟",
+      "A little hello from the stars ☄️",
+      "You’re doing great. Keep shining 💫",
+    ],
+  },
+  hi: {
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
+    switchThemeLight: "Light theme par switch karein",
+    switchThemeDark: "Dark theme par switch karein",
+    switchHindi: "Hindi par switch karein",
+    switchEnglish: "English par switch karein",
+    mascotAria: "Apne cosmic buddy ko hello bolein",
+    messageForm: "Message bhejne ka form",
+    spotifyTitle: "Spotify player: The Child In Us",
+    eyebrow: "Message bhejne ka system",
+    tagline: "// seedhi baat — bina shor",
+    chooseRecipient: "01 — Kise bhejna hai",
+    recipient: "Receiver",
+    nameAndMessage: "02 — Aapka naam aur message",
+    senderLabel: "Aapka naam (verify nahi hai)",
+    senderPlaceholder: "Apna naam likhein (unverified)...",
+    identityNote: "Login ki zaroorat nahi. Naam verify nahi hote.",
+    messageLabel: "Aapka message",
+    messagePlaceholder: "Apna message likhein...",
+    draftNote: "Draft sirf isi browser mein save hota hai.",
+    reasonLabel: "Message kyun bhej rahe hain?",
+    reasonCallBack: "Mujhe wapas call karein",
+    reasonCheckingIn: "Bas haal-chaal poochna hai",
+    reasonCatchUp: "Baat karni hai",
+    reasonOther: "Kuch aur",
+    callTimeLabel: "Call karne ka pasandeeda time",
+    timeZoneNote: "Time aapke local time ke hisaab se: {zone}",
+    timeAnytime: "Kabhi bhi",
+    timeMorning: "Subah",
+    timeAfternoon: "Dopahar",
+    timeEvening: "Shaam",
+    urgentLabel: "Zaroori mark karein (sirf highlight, extra ping nahi)",
+    clearMessage: "Message saaf karein",
+    quickStarts: "Jaldi message likhne ke options",
+    quickStart: "JALDI SHURU",
+    starterCallBack: "Free ho toh call karna",
+    starterCheckingIn: "Bas haal pooch raha hoon",
+    starterMissYou: "Yaad aa rahi hai",
+    starterUrgent: "Zaroori call",
+    transmit: "Bhej do",
+    successSound: "Bhejne par chhoti si sound",
+    finalCheck: "Aakhri baar check karein",
+    reviewTransmission: "Message review karein",
+    from: "BHEJNE WALA",
+    to: "KISKO",
+    reason: "WAJAH",
+    preferredTime: "CALL TIME",
+    priority: "PRIORITY",
+    message: "MESSAGE",
+    backToEdit: "Wapas edit karein",
+    confirmTransmit: "Confirm karke bhejein",
+    musicPlayer: "Music player",
+    soundtrack: "MUSIC // THE CHILD IN US",
+    footer: "Quick Call · Secure Channel · Hamesha online",
+    urgent: "ZAROORI",
+    normal: "Normal",
+    transmitting: "↗ Bhej rahe hain...",
+    transmitted: "✓ Message bhej diya",
+    sentPartial: "⚠ {delivered} par bheja; {failed} par nahi bhej paaye",
+    notDelivered: "✕ Message nahi bheja gaya: {reason}",
+    sendFailed: "✕ Message nahi bheja gaya: {reason}",
+    receipt: "Receipt: {id}",
+    soundUnsupported: "Is browser mein success sound support nahi hoti",
+    soundEnableFailed: "Success sound chalu nahi ho saki",
+    mascotMessages: [
+      "Tum kar loge! Cosmic high-five ✨",
+      "Chhota buddy kehta hai: kisi ka din bana do 🌟",
+      "Taaron ki taraf se ek chhota hello ☄️",
+      "Tum bahut achha kar rahe ho 💫",
+    ],
+  },
+};
+
+function t(key, values = {}) {
+  return Object.entries(values).reduce(
+    (text, [name, value]) => text.replaceAll(`{${name}}`, value),
+    messages[language][key],
+  );
+}
 
 function restoreState() {
   const now = new Date();
@@ -42,11 +200,58 @@ function restoreState() {
     document.documentElement.dataset.theme = "light";
   }
   soundToggle.checked = localStorage.getItem("quick_call_sound") === "on";
-  senderInput.value =
-    localStorage.getItem("quick_call_sender") || localStorage.getItem("destiny_sender") || "";
+  senderInput.value = (
+    localStorage.getItem("quick_call_sender") || localStorage.getItem("destiny_sender") || ""
+  ).slice(0, senderInput.maxLength);
+  messageInput.value = (localStorage.getItem("quick_call_draft") || "").slice(
+    0,
+    messageInput.maxLength,
+  );
+  const savedReason = localStorage.getItem("quick_call_reason");
+  reasonInput.value = ["call-back", "checking-in", "catch-up", "other"].includes(savedReason)
+    ? savedReason
+    : "call-back";
+  const savedCallTime = localStorage.getItem("quick_call_time");
+  callTimeInput.value = ["anytime", "morning", "afternoon", "evening"].includes(savedCallTime)
+    ? savedCallTime
+    : "anytime";
+  urgentInput.checked = localStorage.getItem("quick_call_urgent") === "true";
+  applyLanguage();
   updateThemeButton();
+  updateTimeZoneNote();
   selectRecipient("Sammyy (Samar)");
   updateForm();
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+    element.setAttribute("aria-label", t(element.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((element) => {
+    element.title = t(element.dataset.i18nTitle);
+  });
+  document.querySelectorAll(".starter").forEach((button) => {
+    button.dataset.messageEn ||= button.dataset.message;
+    button.dataset.message = language === "hi" ? button.dataset.messageHi : button.dataset.messageEn;
+  });
+  languageToggle.textContent = language === "hi" ? "English" : "हिंदी";
+  languageToggle.setAttribute("aria-label", t(language === "hi" ? "switchEnglish" : "switchHindi"));
+  updateThemeButton();
+  updateTimeZoneNote();
+  if (!receipt.hidden && receipt.dataset.reference) {
+    receipt.textContent = t("receipt", { id: receipt.dataset.reference });
+  }
+}
+
+function updateTimeZoneNote() {
+  timeZoneNote.textContent = t("timeZoneNote", { zone: timeZone });
 }
 
 function selectRecipient(name) {
@@ -74,11 +279,8 @@ function updateForm() {
 
 function updateThemeButton() {
   const isLight = document.documentElement.dataset.theme === "light";
-  themeLabel.textContent = isLight ? "Dark mode" : "Light mode";
-  themeToggle.setAttribute(
-    "aria-label",
-    `Switch to ${isLight ? "dark" : "light"} theme`,
-  );
+  themeLabel.textContent = t(isLight ? "darkMode" : "lightMode");
+  themeToggle.setAttribute("aria-label", t(isLight ? "switchThemeDark" : "switchThemeLight"));
 }
 
 function setStatus(text, type = "") {
@@ -110,15 +312,37 @@ recipientButtons.forEach((button) => {
   button.addEventListener("click", () => selectRecipient(button.dataset.recipient));
 });
 
+languageToggle.addEventListener("click", () => {
+  language = language === "en" ? "hi" : "en";
+  localStorage.setItem("quick_call_language", language);
+  applyLanguage();
+});
+
 senderInput.addEventListener("input", () => {
   localStorage.setItem("quick_call_sender", senderInput.value.trim());
   updateForm();
 });
 
-messageInput.addEventListener("input", updateForm);
+messageInput.addEventListener("input", () => {
+  localStorage.setItem("quick_call_draft", messageInput.value);
+  updateForm();
+});
+
+reasonInput.addEventListener("change", () => {
+  localStorage.setItem("quick_call_reason", reasonInput.value);
+});
+
+callTimeInput.addEventListener("change", () => {
+  localStorage.setItem("quick_call_time", callTimeInput.value);
+});
+
+urgentInput.addEventListener("change", () => {
+  localStorage.setItem("quick_call_urgent", String(urgentInput.checked));
+});
 
 clearMessageButton.addEventListener("click", () => {
   messageInput.value = "";
+  localStorage.removeItem("quick_call_draft");
   updateForm();
   messageInput.focus();
 });
@@ -126,6 +350,7 @@ clearMessageButton.addEventListener("click", () => {
 document.querySelectorAll(".starter").forEach((button) => {
   button.addEventListener("click", () => {
     messageInput.value = button.dataset.message;
+    localStorage.setItem("quick_call_draft", messageInput.value);
     updateForm();
     messageInput.focus();
   });
@@ -146,7 +371,7 @@ soundToggle.addEventListener("change", () => {
   if (!AudioContextConstructor) {
     soundToggle.checked = false;
     localStorage.setItem("quick_call_sound", "off");
-    setStatus("This browser does not support the success sound", "error");
+    setStatus(t("soundUnsupported"), "error");
     return;
   }
 
@@ -155,11 +380,12 @@ soundToggle.addEventListener("change", () => {
     console.error("Could not enable the success sound:", error);
     soundToggle.checked = false;
     localStorage.setItem("quick_call_sound", "off");
-    setStatus("Could not enable the success sound", "error");
+    setStatus(t("soundEnableFailed"), "error");
   });
 });
 
 mascotButton.addEventListener("click", () => {
+  const mascotMessages = messages[language].mascotMessages;
   mascotNoteIndex = (mascotNoteIndex + 1) % mascotMessages.length;
   mascotNote.textContent = mascotMessages[mascotNoteIndex];
   mascotNote.hidden = false;
@@ -174,6 +400,9 @@ form.addEventListener("submit", (event) => {
   if (sendButton.disabled) return;
 
   previewSender.textContent = senderInput.value.trim();
+  previewReason.textContent = reasonInput.selectedOptions[0].textContent;
+  previewTime.textContent = `${callTimeInput.selectedOptions[0].textContent} (${timeZone})`;
+  previewUrgent.textContent = urgentInput.checked ? t("urgent") : t("normal");
   previewMessage.textContent = messageInput.value.trim();
   setStatus("");
   previewDialog.showModal();
@@ -193,7 +422,9 @@ async function sendMessage() {
   if (sendButton.disabled) return;
   sendButton.disabled = true;
   confirmSendButton.disabled = true;
-  setStatus("↗ Transmitting...", "sending");
+  receipt.hidden = true;
+  delete receipt.dataset.reference;
+  setStatus(t("transmitting"), "sending");
 
   try {
     const response = await fetch("/api/send", {
@@ -203,6 +434,10 @@ async function sendMessage() {
         sender: senderInput.value.trim(),
         message: messageInput.value.trim(),
         recipient: selectedRecipient,
+        reason: reasonInput.value,
+        callTime: callTimeInput.value,
+        timeZone,
+        urgent: urgentInput.checked,
       }),
     });
 
@@ -217,24 +452,30 @@ async function sendMessage() {
         const failedText = result.failed
           .map(({ channel, reason }) => `${channel} (${reason.replaceAll("_", " ")})`)
           .join(", ");
-        setStatus(`⚠ Sent to ${deliveredText}; not sent to ${failedText}`, "error");
+        setStatus(t("sentPartial", { delivered: deliveredText, failed: failedText }), "error");
       } else {
-        setStatus("✓ Transmitted", "success");
+        setStatus(t("transmitted"), "success");
+        if (result.receipt) {
+          receipt.dataset.reference = result.receipt;
+          receipt.textContent = t("receipt", { id: result.receipt });
+          receipt.hidden = false;
+        }
         terminal.classList.remove("sent");
         void terminal.offsetWidth;
         terminal.classList.add("sent");
         playSuccessSound();
       }
       messageInput.value = "";
+      localStorage.removeItem("quick_call_draft");
     } else {
       const failedText = result.failed
         .map(({ channel, reason }) => `${channel} (${reason.replaceAll("_", " ")})`)
         .join(", ");
-      setStatus(`✕ Not delivered: ${failedText || "delivery service unavailable"}`, "error");
+      setStatus(t("notDelivered", { reason: failedText || "delivery service unavailable" }), "error");
     }
   } catch (error) {
     console.error("Message delivery failed:", error);
-    setStatus(`✕ ${error.message || "Message not sent"}`, "error");
+    setStatus(t("sendFailed", { reason: error.message || "unknown error" }), "error");
   } finally {
     confirmSendButton.disabled = false;
     updateForm();

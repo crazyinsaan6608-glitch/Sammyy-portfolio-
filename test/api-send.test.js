@@ -52,6 +52,10 @@ test("sends a visitor message without sign-in and marks its name unverified", as
         sender: "Sam",
         message: "Hello",
         recipient: "Sammyy (Samar)",
+        reason: "call-back",
+        callTime: "evening",
+        timeZone: "Asia/Kolkata",
+        urgent: true,
       },
     },
     response,
@@ -59,6 +63,11 @@ test("sends a visitor message without sign-in and marks its name unverified", as
 
   assert.equal(response.statusCode, 200);
   assert.match(discordContent, /Unverified · Sam/);
+  assert.match(discordContent, /\*\*Reason:\*\* Call me back/);
+  assert.match(discordContent, /\*\*Preferred call time:\*\* Evening \(Asia\/(Kolkata|Calcutta)\)/);
+  assert.match(discordContent, /\*\*Priority:\*\* URGENT/);
+  assert.match(discordContent, /\*\*Receipt:\*\* QC-[A-F0-9]{12}/);
+  assert.match(response.body.receipt, /^QC-[A-F0-9]{12}$/);
 });
 
 test("rejects a missing sender name", async () => {
@@ -74,6 +83,10 @@ test("rejects a missing sender name", async () => {
         sender: "  ",
         message: "Hello",
         recipient: "Sammyy (Samar)",
+        reason: "call-back",
+        callTime: "anytime",
+        timeZone: "UTC",
+        urgent: false,
       },
     },
     response,

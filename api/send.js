@@ -1,4 +1,5 @@
 const { deliverDiscord } = require("../lib/discord");
+const { createReceiptId, parseMessageRequest } = require("../lib/message-request");
 
 const maxBodyBytes = 8192;
 const rateLimitWindowMs = 10 * 60 * 1000;
@@ -67,22 +68,21 @@ module.exports = async function handler(request, response) {
     return;
   }
 
-  const sender = typeof data.sender === "string" ? data.sender.trim() : "";
-  const message = typeof data.message === "string" ? data.message.trim() : "";
-  if (
-    data.recipient !== "Sammyy (Samar)" ||
-    sender.length < 1 ||
-    sender.length > 60 ||
-    message.length < 1 ||
-    message.length > 500
-  ) {
+  const requestData = parseMessageRequest(data);
+  if (!requestData) {
     reply(response, 400, { error: "Invalid sender, recipient, or message." });
     return;
   }
 
-  const result = await deliverDiscord(`Unverified · ${sender}`, message);
+  const receipt = createReceiptId();
+  const result = await deliverDiscord(
+    `Unverified · ${requestData.sender}`,
+    requestData.message,
+    { ...requestData, receipt },
+  );
   reply(response, 200, {
     delivered: result.delivered ? [result.channel] : [],
     failed: result.delivered ? [] : [{ channel: result.channel, reason: result.reason }],
+    receipt: result.delivered ? receipt : null,
   });
 };
