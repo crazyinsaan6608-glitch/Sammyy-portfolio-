@@ -6,7 +6,6 @@ const form = document.querySelector("#message-form");
 const status = document.querySelector("#status");
 const terminal = document.querySelector(".terminal");
 const charCount = document.querySelector("#char-count");
-const senderCount = document.querySelector("#sender-count");
 const clearMessageButton = document.querySelector("#clear-message");
 const previewDialog = document.querySelector("#preview-dialog");
 const previewSender = document.querySelector("#preview-sender");
@@ -95,16 +94,13 @@ const messages = {
     chooseRecipient: "01 — Choose Recipient",
     recipient: "Recipient",
     nameAndMessage: "02 — Your Name & Message",
-    senderLabel: "Your name (unverified)",
-    senderPlaceholder: "Your name (unverified)...",
-    identityNote: "No sign-in needed. Names are unverified.",
+    senderLabel: "Your name",
+    senderPlaceholder: "Your name...",
     messageLabel: "Your message",
     messagePlaceholder: "Transmit your message...",
     draftNote: "Your draft is saved only in this browser.",
     draftSaved: "Draft saved on this device.",
     draftSaveFailed: "Could not save this draft on this device.",
-    messageRetentionNote: "If delivered and analytics is configured, your unverified name, message, reason, call time, time zone, urgency, and receipt are stored in the private owner dashboard for 30 days.",
-    analyticsSaveFailed: "Message delivered, but private history could not be saved.",
     reasonLabel: "Message reason",
     reasonCallBack: "Call me back",
     reasonCheckingIn: "Just checking in",
@@ -197,16 +193,13 @@ const messages = {
     chooseRecipient: "01 — Kise bhejna hai",
     recipient: "Receiver",
     nameAndMessage: "02 — Aapka naam aur message",
-    senderLabel: "Aapka naam (verify nahi hai)",
-    senderPlaceholder: "Apna naam likhein (unverified)...",
-    identityNote: "Login ki zaroorat nahi. Naam verify nahi hote.",
+    senderLabel: "Aapka naam",
+    senderPlaceholder: "Apna naam likhein...",
     messageLabel: "Aapka message",
     messagePlaceholder: "Apna message likhein...",
     draftNote: "Draft sirf isi browser mein save hota hai.",
     draftSaved: "Draft is device par save ho gaya.",
     draftSaveFailed: "Draft is device par save nahi ho saka.",
-    messageRetentionNote: "Analytics configured hone par deliver kiya hua unverified naam, message, wajah, call time, time zone, urgency aur receipt private owner dashboard mein 30 din tak save rahega.",
-    analyticsSaveFailed: "Message bhej diya, par private history save nahi hui.",
     reasonLabel: "Message kyun bhej rahe hain?",
     reasonCallBack: "Mujhe wapas call karein",
     reasonCheckingIn: "Bas haal-chaal poochna hai",
@@ -394,7 +387,6 @@ function selectRecipient(name) {
 
 function updateForm() {
   charCount.textContent = `${messageInput.value.length} / ${messageInput.maxLength}`;
-  senderCount.textContent = `${senderInput.value.length} / ${senderInput.maxLength}`;
   charCount.classList.toggle(
     "near-limit",
     messageInput.value.length >= messageInput.maxLength - 50,
@@ -736,10 +728,7 @@ async function sendMessage() {
           .join(", ");
         setStatus(t("sentPartial", { delivered: deliveredText, failed: failedText }), "error");
       } else {
-        setStatus(
-          result.analyticsSaved ? t("transmitted") : `${t("transmitted")} · ${t("analyticsSaveFailed")}`,
-          result.analyticsSaved ? "success" : "error",
-        );
+        setStatus(t("transmitted"), "success");
         if (result.receipt) {
           receipt.dataset.reference = result.receipt;
           receiptText.textContent = t("receipt", { id: result.receipt });

@@ -296,30 +296,6 @@ h1 {
   animation: success-pulse 0.8s ease-out;
 }
 
-.identity-note {
-  margin: -10px 0 0;
-  color: var(--muted);
-  font: 400 0.58rem/1.5 "Space Mono", monospace;
-}
-
-.privacy-note {
-  margin: -10px 0 0;
-  color: var(--muted);
-  font: 400 0.54rem/1.5 "Space Mono", monospace;
-}
-
-.field-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: -10px;
-}
-
-.field-meta .identity-note {
-  margin: 0;
-}
-
 .draft-state {
   display: grid;
   gap: 4px;

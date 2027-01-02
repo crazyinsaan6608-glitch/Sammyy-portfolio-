@@ -91,13 +91,8 @@
 
         <p class="step" data-i18n="nameAndMessage">02 — Your Name &amp; Message</p>
         <form id="message-form">
-          <label class="sr-only" for="sender" data-i18n="senderLabel">Your name (unverified)</label>
-          <input id="sender" name="sender" type="text" placeholder="Your name (unverified)..." data-i18n-placeholder="senderPlaceholder" maxlength="60" autocomplete="name" required />
-          <div class="field-meta">
-            <p class="identity-note" data-i18n="identityNote">No sign-in needed. Names are unverified.</p>
-            <span id="sender-count" class="char-count" aria-live="off">0 / 60</span>
-          </div>
-          <p class="privacy-note" data-i18n="messageRetentionNote">If delivered and analytics is configured, your unverified name, message, reason, call time, time zone, urgency, and receipt are stored in the private owner dashboard for 30 days.</p>
+          <label class="sr-only" for="sender" data-i18n="senderLabel">Your name</label>
+          <input id="sender" name="sender" type="text" placeholder="Your name..." data-i18n-placeholder="senderPlaceholder" maxlength="60" autocomplete="name" required />
 
           <label class="sr-only" for="message" data-i18n="messageLabel">Your message</label>
           <textarea id="message" name="message" placeholder="Transmit your message..." data-i18n-placeholder="messagePlaceholder" maxlength="500" required></textarea>
