@@ -41,6 +41,23 @@
             <div><dt>Last checked</dt><dd id="checked-at"></dd></div>
           </dl>
         </section>
+
+        <section id="analytics-panel" class="analytics-panel" aria-label="Private analytics" hidden>
+          <h2>Views &amp; delivered messages</h2>
+          <p id="analytics-state" class="analytics-state" role="status" aria-live="polite"></p>
+          <div id="analytics-data" hidden>
+            <p class="retention-note">Anonymous page loads are counted (not unique visitors); visitor IPs are not stored. Message details are deleted hourly after reaching 30 days. Counts begin after analytics setup.</p>
+            <div class="stat-grid">
+              <article class="stat-card"><span>Views · 30 days</span><strong id="views-30"></strong></article>
+              <article class="stat-card"><span>Views · today (UTC)</span><strong id="views-today"></strong></article>
+              <article class="stat-card"><span>Messages · 30 days</span><strong id="messages-30"></strong></article>
+              <article class="stat-card"><span>Messages · today (UTC)</span><strong id="messages-today"></strong></article>
+            </div>
+            <h3>Delivered messages · newest first</h3>
+            <div id="message-history" class="message-history"></div>
+            <button id="load-more-messages" class="load-more" type="button" hidden>Load older messages</button>
+          </div>
+        </section>
       </section>
       <footer>Private checks are not stored in this browser.</footer>
     </main>

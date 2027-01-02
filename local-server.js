@@ -6,6 +6,12 @@ const { createReceiptId, parseMessageRequest } = require("./lib/message-request"
 const QRCode = require("qrcode");
 const { validateShareUrl } = require("./lib/share-link");
 const { handlePrivateStatus } = require("./lib/private-status");
+const {
+  analyticsConfigured,
+  recordDeliveredMessage,
+  recordPageView,
+} = require("./lib/analytics-store");
+const { allowPageView } = require("./lib/page-view-rate-limit");
 
 const localServerPort = Number(process.env.PORT || 4174);
 const maxBodyBytes = 8192;
@@ -119,10 +125,20 @@ async function handleSend(request, response) {
     requestData.message,
     { ...requestData, receipt },
   );
+  let analyticsSaved = false;
+  if (result.delivered && analyticsConfigured()) {
+    try {
+      await recordDeliveredMessage(requestData, receipt);
+      analyticsSaved = true;
+    } catch (error) {
+      console.error("Could not save the delivered message to the private dashboard:", error);
+    }
+  }
   sendJson(response, 200, {
     delivered: result.delivered ? [result.channel] : [],
     failed: result.delivered ? [] : [{ channel: result.channel, reason: result.reason }],
     receipt: result.delivered ? receipt : null,
+    analyticsSaved,
   });
 }
 
@@ -132,6 +148,55 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === "GET" && pathname === "/health") {
     sendJson(response, 200, { ok: true });
+    return;
+  }
+  if (pathname === "/api/analytics") {
+    if (request.method !== "POST") {
+      response.setHeader("Allow", "POST");
+      sendJson(response, 405, { error: "Method not allowed." });
+      return;
+    }
+    if (!request.headers["content-type"]?.includes("application/json")) {
+      sendJson(response, 415, { error: "Expected application/json." });
+      return;
+    }
+    const origin = request.headers.origin;
+    if (origin && origin !== requestUrl.origin) {
+      sendJson(response, 403, { error: "Request origin not allowed." });
+      return;
+    }
+    let data;
+    try {
+      data = await parseBody(request);
+    } catch (error) {
+      sendJson(response, error.status || 400, { error: error.message });
+      return;
+    }
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      data.eventType !== "page_view" ||
+      Object.keys(data).length !== 1
+    ) {
+      sendJson(response, 400, { error: "Invalid analytics event." });
+      return;
+    }
+    if (!allowPageView(request.socket.remoteAddress || "unknown")) {
+      sendJson(response, 429, { error: "Too many page-view events." });
+      return;
+    }
+    if (!analyticsConfigured()) {
+      sendJson(response, 503, { error: "Analytics storage is not configured." });
+      return;
+    }
+    try {
+      await recordPageView();
+      sendJson(response, 202, { recorded: true });
+    } catch (error) {
+      console.error("Could not record anonymous page view:", error);
+      sendJson(response, 503, { error: "Analytics storage is unavailable." });
+    }
     return;
   }
   if (pathname === "/api/private-status") {

@@ -37,6 +37,17 @@ The owner-only status page is available at `/status`; set
 password of at least 10 characters, then redeploy. The password is checked
 server-side and never saved in browser storage.
 
+Private analytics uses the existing Supabase project. Run
+[`supabase/analytics.sql`](./supabase/analytics.sql) in its SQL Editor, then add
+`SUPABASE_SERVICE_ROLE_KEY` as a Vercel Production environment variable. The
+project URL is already configured in the app; the service-role key must remain
+server-only and must never be added to client code or chat. Page views count
+anonymous app loads without saving IP addresses or cookies. Successfully
+delivered messages (including their submitted name, text, reason, call time,
+time zone, urgency, and receipt) are kept in the password-protected dashboard
+for 30 days, then removed by the scheduled database cleanup. Stats start after
+the database and key are configured; earlier views/messages are not available.
+
 No sign-in is required. Visitors enter a display name and message; Discord
 labels the sender as **Unverified** because names are not authenticated.
 Quick Call can be installed as a PWA, keeps the static form shell available

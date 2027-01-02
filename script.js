@@ -103,6 +103,8 @@ const messages = {
     draftNote: "Your draft is saved only in this browser.",
     draftSaved: "Draft saved on this device.",
     draftSaveFailed: "Could not save this draft on this device.",
+    messageRetentionNote: "If delivered and analytics is configured, your unverified name, message, reason, call time, time zone, urgency, and receipt are stored in the private owner dashboard for 30 days.",
+    analyticsSaveFailed: "Message delivered, but private history could not be saved.",
     reasonLabel: "Message reason",
     reasonCallBack: "Call me back",
     reasonCheckingIn: "Just checking in",
@@ -203,6 +205,8 @@ const messages = {
     draftNote: "Draft sirf isi browser mein save hota hai.",
     draftSaved: "Draft is device par save ho gaya.",
     draftSaveFailed: "Draft is device par save nahi ho saka.",
+    messageRetentionNote: "Analytics configured hone par deliver kiya hua unverified naam, message, wajah, call time, time zone, urgency aur receipt private owner dashboard mein 30 din tak save rahega.",
+    analyticsSaveFailed: "Message bhej diya, par private history save nahi hui.",
     reasonLabel: "Message kyun bhej rahe hain?",
     reasonCallBack: "Mujhe wapas call karein",
     reasonCheckingIn: "Bas haal-chaal poochna hai",
@@ -732,7 +736,10 @@ async function sendMessage() {
           .join(", ");
         setStatus(t("sentPartial", { delivered: deliveredText, failed: failedText }), "error");
       } else {
-        setStatus(t("transmitted"), "success");
+        setStatus(
+          result.analyticsSaved ? t("transmitted") : `${t("transmitted")} · ${t("analyticsSaveFailed")}`,
+          result.analyticsSaved ? "success" : "error",
+        );
         if (result.receipt) {
           receipt.dataset.reference = result.receipt;
           receiptText.textContent = t("receipt", { id: result.receipt });
@@ -769,6 +776,21 @@ restoreState();
 updateConnectionStatus();
 window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
+
+if (window.location.pathname === "/") {
+  fetch("/api/analytics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventType: "page_view" }),
+    keepalive: true,
+  })
+    .then((response) => {
+      if (!response.ok) throw new Error(`Analytics endpoint returned ${response.status}`);
+    })
+    .catch((error) => {
+      console.error("Could not record this anonymous page view:", error);
+    });
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

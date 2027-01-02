@@ -3,6 +3,12 @@ const passwordInput = document.querySelector("#status-password");
 const submitButton = document.querySelector("#check-status");
 const statusMessage = document.querySelector("#status-message");
 const results = document.querySelector("#status-results");
+const analyticsPanel = document.querySelector("#analytics-panel");
+const analyticsState = document.querySelector("#analytics-state");
+const analyticsData = document.querySelector("#analytics-data");
+const messageHistory = document.querySelector("#message-history");
+const loadMoreButton = document.querySelector("#load-more-messages");
+let dashboardPassword = "";
 
 const translations = {
   en: {
@@ -43,23 +49,77 @@ function formatCheck(check) {
   return entry;
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  statusMessage.textContent = text.checking;
-  results.hidden = true;
-  submitButton.disabled = true;
+function formatMessage(record) {
+  const card = document.createElement("article");
+  card.className = "message-record";
 
+  const heading = document.createElement("div");
+  heading.className = "message-record-heading";
+  const sender = document.createElement("strong");
+  sender.textContent = `Unverified · ${record.sender}`;
+  const timestamp = document.createElement("time");
+  timestamp.dateTime = record.created_at;
+  timestamp.textContent = new Date(record.created_at).toLocaleString();
+  heading.append(sender, timestamp);
+
+  const metadata = document.createElement("p");
+  metadata.textContent = [
+    `Reason: ${record.reason}`,
+    `Call time: ${record.call_time} (${record.time_zone})`,
+    `Priority: ${record.urgent ? "Urgent" : "Normal"}`,
+    `Receipt: ${record.receipt}`,
+  ].join(" · ");
+
+  const message = document.createElement("p");
+  message.className = "message-record-content";
+  message.textContent = record.message;
+  card.append(heading, metadata, message);
+  return card;
+}
+
+function renderAnalytics(body, append) {
+  analyticsPanel.hidden = false;
+  if (!body.analyticsConfigured) {
+    analyticsState.textContent =
+      "Analytics storage is not configured. Add SUPABASE_SERVICE_ROLE_KEY in Vercel Production.";
+    analyticsData.hidden = true;
+    return;
+  }
+  if (!body.analyticsAvailable || !body.analytics) {
+    analyticsState.textContent = body.analyticsError || "Analytics storage is temporarily unavailable.";
+    analyticsData.hidden = true;
+    return;
+  }
+
+  const stats = body.analytics;
+  analyticsState.textContent = "";
+  analyticsData.hidden = false;
+  document.querySelector("#views-30").textContent = String(stats.views30Days);
+  document.querySelector("#views-today").textContent = String(stats.viewsToday);
+  document.querySelector("#messages-30").textContent = String(stats.messages30Days);
+  document.querySelector("#messages-today").textContent = String(stats.messagesToday);
+  if (!append) messageHistory.replaceChildren();
+  messageHistory.append(...stats.messages.map(formatMessage));
+  loadMoreButton.hidden = !stats.hasMore;
+  loadMoreButton.dataset.nextOffset = String(stats.messageOffset + stats.messages.length);
+}
+
+async function requestDashboard(messageOffset = 0, append = false) {
+  statusMessage.textContent = text.checking;
+  submitButton.disabled = true;
+  loadMoreButton.disabled = true;
   try {
     const response = await fetch("/api/private-status", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
-      body: JSON.stringify({ password: passwordInput.value }),
+      body: JSON.stringify({ password: dashboardPassword, messageOffset }),
     });
     const body = await response.json();
 
     if (!response.ok) {
       statusMessage.textContent = body.error || text.unavailable;
+      if (response.status === 401) dashboardPassword = "";
       return;
     }
 
@@ -72,12 +132,34 @@ form.addEventListener("submit", async (event) => {
     document.querySelector("#checked-at").textContent = new Date(body.checkedAt).toLocaleString();
     statusMessage.textContent = "";
     results.hidden = false;
+    renderAnalytics(body, append);
   } catch (error) {
     console.error("Could not check private website status:", error);
     statusMessage.textContent = text.unavailable;
   } finally {
     submitButton.disabled = false;
+    loadMoreButton.disabled = false;
     passwordInput.value = "";
-    passwordInput.focus();
   }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  dashboardPassword = passwordInput.value;
+  results.hidden = true;
+  analyticsPanel.hidden = true;
+  messageHistory.replaceChildren();
+  await requestDashboard();
+  passwordInput.focus();
+});
+
+loadMoreButton.addEventListener("click", () => {
+  const nextOffset = Number(loadMoreButton.dataset.nextOffset);
+  if (dashboardPassword && Number.isInteger(nextOffset)) {
+    void requestDashboard(nextOffset, true);
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  dashboardPassword = "";
 });

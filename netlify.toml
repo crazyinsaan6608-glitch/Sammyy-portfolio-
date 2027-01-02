@@ -30,6 +30,11 @@ to = "/.netlify/functions/private-status"
 status = 200
 
 [[redirects]]
+from = "/api/analytics"
+to = "/.netlify/functions/analytics"
+status = 200
+
+[[redirects]]
 from = "/status"
 to = "/status.html"
 status = 200

@@ -6,6 +6,10 @@
   "rewrites": [
     { "source": "/status", "destination": "/status.html" }
   ],
+  "functions": {
+    "api/send.js": { "maxDuration": 30 },
+    "api/private-status.js": { "maxDuration": 30 }
+  },
   "headers": [
     {
       "source": "/status",

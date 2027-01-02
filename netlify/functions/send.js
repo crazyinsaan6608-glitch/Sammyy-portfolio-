@@ -1,5 +1,6 @@
 const { deliverDiscord } = require("../../lib/discord");
 const { createReceiptId, parseMessageRequest } = require("../../lib/message-request");
+const { analyticsConfigured, recordDeliveredMessage } = require("../../lib/analytics-store");
 
 const maxBodyBytes = 8192;
 const rateLimitWindowMs = 10 * 60 * 1000;
@@ -82,9 +83,19 @@ exports.handler = async (event) => {
     requestData.message,
     { ...requestData, receipt },
   );
+  let analyticsSaved = false;
+  if (result.delivered && analyticsConfigured()) {
+    try {
+      await recordDeliveredMessage(requestData, receipt);
+      analyticsSaved = true;
+    } catch (error) {
+      console.error("Could not save the delivered message to the private dashboard:", error);
+    }
+  }
   return reply(200, {
     delivered: result.delivered ? [result.channel] : [],
     failed: result.delivered ? [] : [{ channel: result.channel, reason: result.reason }],
     receipt: result.delivered ? receipt : null,
+    analyticsSaved,
   });
 };
