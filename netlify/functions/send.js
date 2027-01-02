@@ -1,4 +1,5 @@
 const { deliverDiscord } = require("../../lib/discord");
+const { authenticateSender } = require("../../lib/supabase-auth");
 
 const maxBodyBytes = 8192;
 const rateLimitWindowMs = 10 * 60 * 1000;
@@ -70,19 +71,23 @@ exports.handler = async (event) => {
     return reply(400, { error: "Invalid sender, recipient, or message." });
   }
 
-  const sender = typeof data.sender === "string" ? data.sender.trim() : "";
   const message = typeof data.message === "string" ? data.message.trim() : "";
   if (
     data.recipient !== "Sammyy (Samar)" ||
-    sender.length < 1 ||
-    sender.length > 80 ||
+    (data.sender !== undefined &&
+      (typeof data.sender !== "string" || data.sender.trim().length > 60)) ||
     message.length < 1 ||
     message.length > 500
   ) {
     return reply(400, { error: "Invalid sender, recipient, or message." });
   }
 
-  const result = await deliverDiscord(sender, message);
+  const identity = await authenticateSender(data.accessToken, data.sender);
+  if (identity.error) {
+    return reply(identity.status, { error: identity.error });
+  }
+
+  const result = await deliverDiscord(identity.sender, message);
   return reply(200, {
     delivered: result.delivered ? [result.channel] : [],
     failed: result.delivered ? [] : [{ channel: result.channel, reason: result.reason }],

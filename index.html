@@ -66,7 +66,35 @@
         <p id="mascot-note" class="mascot-note" role="status" aria-live="polite" hidden></p>
       </header>
 
-      <section class="terminal" aria-label="Message transmission form">
+      <section class="auth-panel" aria-label="Sign in to send a message">
+        <div id="auth-gate">
+          <p class="step">01 — Identify Yourself</p>
+          <p class="auth-intro">Sign in with an account, or continue as an unverified guest.</p>
+          <div class="auth-options">
+            <button class="auth-provider" type="button" data-provider="google">
+              <span aria-hidden="true">G</span> Continue with Google
+            </button>
+            <button class="auth-provider" type="button" data-provider="github">
+              <span aria-hidden="true">⌘</span> Continue with GitHub
+            </button>
+            <button class="auth-provider" type="button" data-provider="discord">
+              <span aria-hidden="true">◉</span> Continue with Discord
+            </button>
+            <button id="guest-sign-in" class="guest-button" type="button">
+              Continue as guest
+            </button>
+          </div>
+          <p id="auth-status" class="auth-status" role="status" aria-live="polite">
+            Checking sign-in options...
+          </p>
+        </div>
+        <div id="auth-session" class="auth-session" hidden>
+          <p id="auth-identity" class="auth-identity"></p>
+          <button id="sign-out" class="text-button" type="button">Sign out</button>
+        </div>
+      </section>
+
+      <section class="terminal" aria-label="Message transmission form" hidden>
         <div class="corner corner-tl" aria-hidden="true"></div>
         <div class="corner corner-br" aria-hidden="true"></div>
 
@@ -82,8 +110,8 @@
 
         <p class="step">02 — Your Identity &amp; Message</p>
         <form id="message-form">
-          <label class="sr-only" for="sender">Your name</label>
-          <input id="sender" name="sender" type="text" placeholder="Your name..." autocomplete="name" />
+          <label id="sender-label" class="sr-only" for="sender">Your guest name</label>
+          <input id="sender" name="sender" type="text" placeholder="Name to show in Discord..." maxlength="60" autocomplete="name" />
 
           <label class="sr-only" for="message">Your message</label>
           <textarea id="message" name="message" placeholder="Transmit your message..." maxlength="500"></textarea>
@@ -150,6 +178,7 @@
       <footer>Quick Call <span>·</span> Secure Channel <span>·</span> Always On</footer>
     </main>
 
+    <script src="/supabase.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

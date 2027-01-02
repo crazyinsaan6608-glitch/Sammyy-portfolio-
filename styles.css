@@ -250,6 +250,94 @@ h1 {
   animation: success-pulse 0.8s ease-out;
 }
 
+.auth-panel {
+  width: min(520px, 100%);
+  margin-bottom: 16px;
+  padding: 24px 28px 20px;
+  border: 1px solid rgba(201, 168, 76, 0.16);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(18px);
+  animation: fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.auth-intro {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font: 400 0.68rem/1.5 "Space Mono", monospace;
+}
+
+.auth-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-provider,
+.guest-button {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--paper);
+  font: 700 0.62rem "Space Mono", monospace;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.auth-provider span {
+  margin-right: 5px;
+  color: var(--gold-light);
+}
+
+.auth-provider:hover:not(:disabled),
+.guest-button:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.guest-button {
+  border-color: rgba(201, 168, 76, 0.28);
+}
+
+.auth-provider:disabled,
+.guest-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.auth-provider:focus-visible,
+.guest-button:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.auth-status {
+  min-height: 14px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font: 400 0.58rem/1.5 "Space Mono", monospace;
+}
+
+.auth-status.error {
+  color: #e07960;
+}
+
+.auth-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-identity {
+  margin: 0;
+  color: var(--gold-light);
+  font: 700 0.66rem "Space Mono", monospace;
+  overflow-wrap: anywhere;
+}
+
 .corner {
   position: absolute;
   width: 15px;
@@ -752,6 +840,14 @@ footer span {
 
   .terminal {
     padding: 28px 22px 26px;
+  }
+
+  .auth-panel {
+    padding: 22px 18px 18px;
+  }
+
+  .auth-options {
+    grid-template-columns: 1fr;
   }
 
   .preview-dialog {
