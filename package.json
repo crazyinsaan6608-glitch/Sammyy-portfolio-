@@ -6,5 +6,8 @@
     "build": "node build.js",
     "start": "node --env-file-if-exists=.env local-server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }

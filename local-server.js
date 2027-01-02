@@ -3,6 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { deliverDiscord } = require("./lib/discord");
 const { createReceiptId, parseMessageRequest } = require("./lib/message-request");
+const QRCode = require("qrcode");
+const { validateShareUrl } = require("./lib/share-link");
 
 const localServerPort = Number(process.env.PORT || 4174);
 const maxBodyBytes = 8192;
@@ -13,6 +15,9 @@ const staticFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/script.js", ["script.js", "text/javascript; charset=utf-8"]],
+  ["/app.webmanifest", ["app.webmanifest", "application/manifest+json; charset=utf-8"]],
+  ["/quick-call-icon.svg", ["quick-call-icon.svg", "image/svg+xml"]],
+  ["/service-worker.js", ["service-worker.js", "text/javascript; charset=utf-8"]],
 ]);
 
 function sendJson(response, status, body) {
@@ -117,10 +122,43 @@ async function handleSend(request, response) {
 }
 
 const server = http.createServer(async (request, response) => {
-  const pathname = new URL(request.url, "http://localhost").pathname;
+  const requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+  const pathname = requestUrl.pathname;
 
   if (request.method === "GET" && pathname === "/health") {
     sendJson(response, 200, { ok: true });
+    return;
+  }
+  if (pathname === "/api/qr") {
+    if (request.method !== "GET") {
+      response.setHeader("Allow", "GET");
+      sendJson(response, 405, { error: "Method not allowed" });
+      return;
+    }
+
+    const shareUrl = validateShareUrl(requestUrl.searchParams.get("data"), requestUrl.origin);
+    if (!shareUrl) {
+      sendJson(response, 400, { error: "Invalid share link." });
+      return;
+    }
+
+    try {
+      const svg = await QRCode.toString(shareUrl, {
+        type: "svg",
+        width: 240,
+        margin: 2,
+        color: { dark: "#09090d", light: "#f4efe6" },
+      });
+      response.writeHead(200, {
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      });
+      response.end(svg);
+    } catch (error) {
+      console.error("Could not generate share QR code:", error);
+      sendJson(response, 500, { error: "Could not generate the QR code." });
+    }
     return;
   }
   if (request.method === "POST" && pathname === "/api/send") {

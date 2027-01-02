@@ -13,3 +13,8 @@ node_bundler = "esbuild"
 from = "/api/send"
 to = "/.netlify/functions/send"
 status = 200
+
+[[redirects]]
+from = "/api/qr"
+to = "/.netlify/functions/qr"
+status = 200

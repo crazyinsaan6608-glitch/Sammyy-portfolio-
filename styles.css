@@ -511,6 +511,46 @@ textarea {
   color: var(--gold-light);
 }
 
+.utility-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 20px;
+}
+
+.share-dialog {
+  text-align: center;
+}
+
+.share-note {
+  margin: -8px 0 18px;
+  color: var(--muted);
+  font: 400 0.62rem/1.6 "Space Mono", monospace;
+}
+
+.share-qr {
+  display: block;
+  width: min(220px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto 18px;
+  padding: 10px;
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  border-radius: 3px;
+  background: #f4efe6;
+}
+
+.share-url {
+  font-size: 0.66rem;
+}
+
+.share-status {
+  min-height: 16px;
+  margin: 8px 0 14px;
+  color: var(--gold-light);
+  font: 400 0.6rem "Space Mono", monospace;
+}
+
 .quick-starts {
   display: flex;
   align-items: center;
@@ -858,6 +898,14 @@ footer span {
 
   .preview-dialog {
     padding: 24px 20px;
+  }
+
+  .utility-actions {
+    gap: 10px 16px;
+  }
+
+  .share-url {
+    font-size: 0.58rem;
   }
 
   .preview-actions {

@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09090d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Quick Call" />
     <title>Quick Call</title>
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="icon" href="/quick-call-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/quick-call-icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -141,6 +146,12 @@
           </label>
         </form>
 
+        <div class="utility-actions">
+          <button id="share-link" class="text-button" type="button" data-i18n="shareSetup">Share this setup</button>
+          <button id="clear-saved-data" class="text-button" type="button" data-i18n="clearSavedData">Clear saved details</button>
+          <button id="install-app" class="text-button" type="button" data-i18n="installApp">Install Quick Call</button>
+        </div>
+
         <p id="status" class="status" role="status" aria-live="polite"></p>
         <p id="receipt" class="receipt" role="status" aria-live="polite" hidden></p>
       </section>
@@ -162,6 +173,22 @@
           <button id="confirm-send" class="send" type="button">
             <span data-i18n="confirmTransmit">Confirm &amp; transmit</span>
             <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </dialog>
+
+      <dialog id="share-dialog" class="preview-dialog share-dialog" aria-labelledby="share-title">
+        <p class="step" data-i18n="shareStep">SHARE A SETUP</p>
+        <h2 id="share-title" data-i18n="shareTitle">Share a prefilled link</h2>
+        <p class="share-note" data-i18n="sharePrivacy">This link includes reason, call time, urgency, and language—not your name or message.</p>
+        <img id="share-qr" class="share-qr" alt="QR code for the prefilled link" data-i18n-alt="shareQrAlt" />
+        <label class="sr-only" for="share-url" data-i18n="shareUrlLabel">Share link</label>
+        <input id="share-url" class="share-url" type="text" readonly />
+        <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
+        <div class="preview-actions">
+          <button id="close-share" class="text-button" type="button" data-i18n="close">Close</button>
+          <button id="copy-share" class="send" type="button">
+            <span data-i18n="copyLink">Copy link</span>
           </button>
         </div>
       </dialog>

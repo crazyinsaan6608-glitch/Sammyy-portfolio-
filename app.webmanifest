@@ -1,0 +1,18 @@
+{
+  "name": "Quick Call",
+  "short_name": "Quick Call",
+  "description": "Send a quick call request to Sammyy.",
+  "start_url": "/?source=installed",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090d",
+  "theme_color": "#09090d",
+  "icons": [
+    {
+      "src": "/quick-call-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

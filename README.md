@@ -35,9 +35,13 @@ The production URL is `https://sammyy-call-ten.vercel.app`.
 
 No sign-in is required. Visitors enter a display name and message; Discord
 labels the sender as **Unverified** because names are not authenticated.
+Quick Call can be installed as a PWA, keeps the static form shell available
+offline for drafting, and creates same-origin QR codes for links that prefill
+only the reason, call time, urgency, and language. Name and message stay out of
+shared links; the clear-details button removes saved form data from that browser.
 
 ## Deploy to Netlify
 
 The alternate Netlify configuration is in `netlify.toml`. Import the GitHub
 repository and set `DISCORD_WEBHOOK_URL` in Netlify's environment variables.
-The `/api/send` route is rewritten to a Netlify function.
+The `/api/send` and `/api/qr` routes are rewritten to Netlify functions.

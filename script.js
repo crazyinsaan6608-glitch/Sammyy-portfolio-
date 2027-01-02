@@ -15,6 +15,15 @@ const confirmSendButton = document.querySelector("#confirm-send");
 const themeToggle = document.querySelector("#theme-toggle");
 const themeLabel = document.querySelector("#theme-label");
 const languageToggle = document.querySelector("#language-toggle");
+const shareButton = document.querySelector("#share-link");
+const clearSavedDataButton = document.querySelector("#clear-saved-data");
+const installButton = document.querySelector("#install-app");
+const shareDialog = document.querySelector("#share-dialog");
+const shareUrlInput = document.querySelector("#share-url");
+const shareQrImage = document.querySelector("#share-qr");
+const shareStatus = document.querySelector("#share-status");
+const copyShareButton = document.querySelector("#copy-share");
+const closeShareButton = document.querySelector("#close-share");
 const soundToggle = document.querySelector("#sound-toggle");
 const mascotButton = document.querySelector("#mascot-button");
 const mascotNote = document.querySelector("#mascot-note");
@@ -32,7 +41,14 @@ let statusTimer;
 let mascotNoteTimer;
 let audioContext;
 let mascotNoteIndex = -1;
-let language = localStorage.getItem("quick_call_language") === "hi" ? "hi" : "en";
+let deferredInstallPrompt = null;
+const initialLanguage = new URLSearchParams(window.location.search).get("lang");
+let language =
+  initialLanguage === "hi" || initialLanguage === "en"
+    ? initialLanguage
+    : localStorage.getItem("quick_call_language") === "hi"
+      ? "hi"
+      : "en";
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const dailyAccents = ["gold", "rose", "sage", "ocean", "violet"];
@@ -44,6 +60,22 @@ const messages = {
     switchThemeDark: "Switch to dark theme",
     switchHindi: "Switch to Hindi",
     switchEnglish: "Switch to English",
+    shareSetup: "Share this setup",
+    clearSavedData: "Clear saved details",
+    installApp: "Install Quick Call",
+    shareStep: "SHARE A SETUP",
+    shareTitle: "Share a prefilled link",
+    sharePrivacy: "This link includes reason, call time, urgency, and language—not your name or message.",
+    shareQrAlt: "QR code for the prefilled link",
+    shareUrlLabel: "Share link",
+    close: "Close",
+    copyLink: "Copy link",
+    copied: "Link copied",
+    copyFailed: "Could not copy. Select and copy the link above.",
+    qrFailed: "Could not create the QR code. Try copying the link instead.",
+    savedDataCleared: "Saved details cleared from this browser.",
+    installFailed: "Could not start installation. Use your browser menu to install.",
+    installManual: "Use your browser menu and choose “Install” or “Add to Home Screen”.",
     mascotAria: "Say hello to your cosmic buddy",
     messageForm: "Message transmission form",
     spotifyTitle: "Spotify player: The Child In Us",
@@ -121,6 +153,22 @@ const messages = {
     switchThemeDark: "Dark theme par switch karein",
     switchHindi: "Hindi par switch karein",
     switchEnglish: "English par switch karein",
+    shareSetup: "Ye setup share karein",
+    clearSavedData: "Saved details saaf karein",
+    installApp: "Quick Call install karein",
+    shareStep: "SETUP SHARE KAREIN",
+    shareTitle: "Pehle se bhara link share karein",
+    sharePrivacy: "Link mein wajah, call time, urgency aur language hai—naam ya message nahi.",
+    shareQrAlt: "Prefilled link ka QR code",
+    shareUrlLabel: "Share link",
+    close: "Band karein",
+    copyLink: "Link copy karein",
+    copied: "Link copy ho gaya",
+    copyFailed: "Copy nahi hua. Upar wale link ko select karke copy karein.",
+    qrFailed: "QR code nahi bana. Link copy karke try karein.",
+    savedDataCleared: "Saved details is browser se saaf ho gayi.",
+    installFailed: "Install shuru nahi hua. Browser menu se install karein.",
+    installManual: "Browser menu kholkar “Install” ya “Add to Home Screen” chunein.",
     mascotAria: "Apne cosmic buddy ko hello bolein",
     messageForm: "Message bhejne ka form",
     spotifyTitle: "Spotify player: The Child In Us",
@@ -205,6 +253,7 @@ function restoreState() {
   const localDay = Math.floor(
     Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000,
   );
+  const searchParams = new URLSearchParams(window.location.search);
   document.documentElement.dataset.accent = dailyAccents[localDay % dailyAccents.length];
   if (localStorage.getItem("quick_call_theme") === "light") {
     document.documentElement.dataset.theme = "light";
@@ -217,15 +266,16 @@ function restoreState() {
     0,
     messageInput.maxLength,
   );
-  const savedReason = localStorage.getItem("quick_call_reason");
+  const savedReason = searchParams.get("reason") || localStorage.getItem("quick_call_reason");
   reasonInput.value = ["call-back", "checking-in", "catch-up", "other"].includes(savedReason)
     ? savedReason
     : "call-back";
-  const savedCallTime = localStorage.getItem("quick_call_time");
+  const savedCallTime = searchParams.get("callTime") || localStorage.getItem("quick_call_time");
   callTimeInput.value = ["anytime", "morning", "afternoon", "evening"].includes(savedCallTime)
     ? savedCallTime
     : "anytime";
-  urgentInput.checked = localStorage.getItem("quick_call_urgent") === "true";
+  const savedUrgent = searchParams.get("urgent") || localStorage.getItem("quick_call_urgent");
+  urgentInput.checked = savedUrgent === "true";
   applyLanguage();
   updateThemeButton();
   updateTimeZoneNote();
@@ -246,6 +296,9 @@ function applyLanguage() {
   });
   document.querySelectorAll("[data-i18n-title]").forEach((element) => {
     element.title = t(element.dataset.i18nTitle);
+  });
+  document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
+    element.alt = t(element.dataset.i18nAlt);
   });
   document.querySelectorAll(".starter").forEach((button) => {
     button.dataset.messageEn ||= button.dataset.message;
@@ -350,6 +403,95 @@ languageToggle.addEventListener("click", () => {
   localStorage.setItem("quick_call_language", language);
   applyLanguage();
 });
+
+shareButton.addEventListener("click", () => {
+  const shareUrl = new URL("/", window.location.origin);
+  shareUrl.searchParams.set("reason", reasonInput.value);
+  shareUrl.searchParams.set("callTime", callTimeInput.value);
+  shareUrl.searchParams.set("urgent", String(urgentInput.checked));
+  shareUrl.searchParams.set("lang", language);
+
+  shareUrlInput.value = shareUrl.toString();
+  shareStatus.textContent = "";
+  shareQrImage.src = `/api/qr?data=${encodeURIComponent(shareUrl.toString())}`;
+  shareDialog.showModal();
+});
+
+shareQrImage.addEventListener("error", () => {
+  shareStatus.textContent = t("qrFailed");
+});
+
+copyShareButton.addEventListener("click", async () => {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable");
+    await navigator.clipboard.writeText(shareUrlInput.value);
+    shareStatus.textContent = t("copied");
+  } catch (error) {
+    console.error("Could not copy the share link:", error);
+    shareUrlInput.focus();
+    shareUrlInput.select();
+    shareStatus.textContent = t("copyFailed");
+  }
+});
+
+closeShareButton.addEventListener("click", () => shareDialog.close());
+
+clearSavedDataButton.addEventListener("click", () => {
+  [
+    "quick_call_sender",
+    "destiny_sender",
+    "quick_call_draft",
+    "quick_call_reason",
+    "quick_call_time",
+    "quick_call_urgent",
+  ].forEach((key) => localStorage.removeItem(key));
+  const currentUrl = new URL(window.location.href);
+  ["reason", "callTime", "urgent"].forEach((parameter) =>
+    currentUrl.searchParams.delete(parameter),
+  );
+  window.history.replaceState(window.history.state, "", currentUrl);
+  senderInput.value = "";
+  messageInput.value = "";
+  reasonInput.value = "call-back";
+  callTimeInput.value = "anytime";
+  urgentInput.checked = false;
+  receipt.hidden = true;
+  receipt.textContent = "";
+  delete receipt.dataset.reference;
+  setStatus(t("savedDataCleared"), "success");
+  updateForm();
+});
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    setStatus(t("installManual"));
+    return;
+  }
+  try {
+    await deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice.outcome === "accepted") installButton.hidden = true;
+  } catch (error) {
+    console.error("Could not prompt to install Quick Call:", error);
+    setStatus(t("installFailed"), "error");
+  } finally {
+    deferredInstallPrompt = null;
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  installButton.hidden = true;
+  deferredInstallPrompt = null;
+});
+
+if (window.matchMedia("(display-mode: standalone)").matches) {
+  installButton.hidden = true;
+}
 
 senderInput.addEventListener("input", () => {
   localStorage.setItem("quick_call_sender", senderInput.value.trim());
@@ -520,3 +662,11 @@ async function sendMessage() {
 }
 
 restoreState();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js").catch((error) => {
+      console.error("Could not register the offline app shell:", error);
+    });
+  });
+}
